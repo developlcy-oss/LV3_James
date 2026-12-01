@@ -1,0 +1,55 @@
+# 분리수거 대상 물체와 파지 후보.
+# measured: false 인 치수는 일반적인 제품 값으로 넣은 추정치다. 실제 쓰는 물체를 재서 바꾼다.
+#
+# grasps[].approach_pitch_deg: 그리퍼 접근 방향이 수평 아래로 기운 각도 (0 = 옆에서, 90 = 위에서)
+# grasps[].height_m:          파지점(end_effector_link 원점) 의 바닥 기준 높이
+# grasps[].width_m:           손가락 사이에 들어갈 물체 폭
+
+gripper:
+  # 손가락 관절 프레임 간격은 URDF 에서 계산한다. 아래 값은 URDF 에 없는 실측 항목.
+  finger_inner_offset_m: null   # 관절 프레임 → 손가락 안쪽 면 (한쪽). null = 미실측
+  required_margin_m: 0.010      # 물체 폭 + 여유 ≤ 최대 개구 폭
+  payload_kg: 0.5               # ROBOTIS OpenManipulator-X 공개 사양 (권장 가반하중)
+
+# 수거함 위치는 아직 정하지 않았다 (지도 좌표 / AprilTag 등).
+bins:
+  can_bin:   {label: 캔·알루미늄 수거함, pose: null}
+  pet_bin:   {label: 페트병 수거함,       pose: null}
+  paper_bin: {label: 종이팩 수거함,       pose: null}
+
+objects:
+  can_355ml:
+    label: 일반 캔 / 알루미늄 (355ml)
+    bin: can_bin
+    measured: false
+    diameter_m: 0.066
+    height_m: 0.122
+    mass_kg: 0.015
+    grasps:
+      - {name: standing_side, approach_pitch_deg: 0,  height_m: 0.061, width_m: 0.066}
+      - {name: lying_top,     approach_pitch_deg: 90, height_m: 0.033, width_m: 0.066}
+
+  pet_500ml_empty:
+    label: 빈 페트병 500ml
+    bin: pet_bin
+    measured: false
+    diameter_m: 0.065
+    height_m: 0.205
+    mass_kg: 0.020
+    grasps:
+      - {name: standing_cap_top, approach_pitch_deg: 90, height_m: 0.195, width_m: 0.030}
+      - {name: standing_side,    approach_pitch_deg: 0,  height_m: 0.100, width_m: 0.065}
+      - {name: lying_neck_top,   approach_pitch_deg: 90, height_m: 0.030, width_m: 0.030}
+      - {name: lying_body_top,   approach_pitch_deg: 90, height_m: 0.033, width_m: 0.065}
+
+  milk_carton_200ml:
+    label: 우유 종이팩 200ml
+    bin: paper_bin
+    measured: false
+    width_m: 0.060
+    depth_m: 0.060
+    height_m: 0.100
+    mass_kg: 0.012
+    grasps:
+      - {name: standing_side, approach_pitch_deg: 0,  height_m: 0.050, width_m: 0.060}
+      - {name: lying_top,     approach_pitch_deg: 90, height_m: 0.030, width_m: 0.060}

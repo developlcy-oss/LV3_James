@@ -1,0 +1,7 @@
+# vcs import src < waffle.repos
+# 커밋 해시로 고정한다. main 의 미커밋 변경(관절 한계 확장, tools/arm_pose.py)은 포함되지 않는다.
+repositories:
+  waffle-mpx-lyrical:
+    type: git
+    url: https://github.com/SpartaPA/waffle-mpx-lyrical.git
+    version: 9fbf0c1

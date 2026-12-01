@@ -1,0 +1,6 @@
+{
+  "description": "발제 경기장, round_001, 장애물 bypass (우회 가능)",
+  "world": "project3",
+  "round": "usd/rounds/round_001.json",
+  "obstacle": "bypass"
+}

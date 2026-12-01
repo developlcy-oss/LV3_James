@@ -1,0 +1,9 @@
+# VLM 작업 대상 판단: 이 위치의 물체가 class_name 이 맞는지 묻는다.
+string class_name                     # can | pet | carton
+geometry_msgs/PointStamped position   # 물체 위치 (아무 frame, TF 로 카메라에 투영)
+---
+bool accepted                         # VLM 답이 class_name 과 같으면 true
+string answer                         # VLM 이 고른 라벨 (can | pet | carton | other | error)
+string raw_output                     # 모델 원출력 (기록용)
+float32 latency_s
+string message

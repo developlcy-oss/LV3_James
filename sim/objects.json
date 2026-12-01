@@ -1,0 +1,60 @@
+{
+  "comment": "시뮬레이션 물체 모양. 색은 sim_color_detector 의 HSV 범위(perception.yaml)와 맞춘다. 치수는 tools/analysis/objects.yaml 추정치와 같다.",
+  "can": {
+    "shape": "cylinder",
+    "radius": 0.033,
+    "length": 0.122,
+    "mass": 0.015,
+    "color": [
+      0.8,
+      0.05,
+      0.05
+    ]
+  },
+  "pet": {
+    "shape": "cylinder",
+    "radius": 0.0325,
+    "length": 0.205,
+    "mass": 0.02,
+    "color": [
+      0.05,
+      0.25,
+      0.85
+    ]
+  },
+  "carton": {
+    "shape": "box",
+    "size": [
+      0.1,
+      0.06,
+      0.06
+    ],
+    "mass": 0.012,
+    "color": [
+      0.9,
+      0.8,
+      0.05
+    ]
+  },
+  "bin": {
+    "inner": [
+      0.22,
+      0.22
+    ],
+    "height": 0.1,
+    "wall": 0.01,
+    "color": [
+      0.45,
+      0.45,
+      0.45
+    ]
+  },
+  "physics": {
+    "comment": "가벼운 물체 파지 안정화 (recycle_scene.py). 실물 그리퍼는 전류 제한(goal current 80)으로 힘이 작다. gripper_stiffness: upstream 150 은 쥐는 힘 약 2.3 N 이라 운반 중 빠짐, 1000 은 손가락이 물체를 파고듦(간격 39 mm) → 400 (2026-12-01). grip_friction: 손가락·발제 물품 접촉 마찰 (combine max). 기본값(약 0.5)에서 올림 (2026-12-01)",
+    "max_depenetration_velocity": 1.0,
+    "solver_position_iterations": 32,
+    "gripper_max_force_n": 8.0,
+    "gripper_stiffness": 400.0,
+    "grip_friction": 1.2
+  }
+}

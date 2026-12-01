@@ -1,0 +1,20 @@
+arm_task_server:
+  ros__parameters:
+    carry_pose: [0.0, -1.0, 0.7, 0.3]   # SRDF home 과 같은 접힌 자세
+    pregrasp_offset: 0.06
+    lift_height: 0.08
+    max_speed: 0.4          # rad/s (Safety Gate 상한 0.6 보다 낮게)
+    min_segment_time: 1.0
+    limit_margin: 0.06      # Gate 0.05 보다 안쪽
+    keepout_links: [base_link, camera_link]
+    keepout_margin: 0.025
+    gripper:
+      time: 1.5             # 0.029 m / 1.5 s ≈ 0.019 m/s (Gate 상한 0.03)
+      empty_threshold: 0.004
+    # 놓기 자세: [x, y, z, pitch_deg] (base_footprint). 차체 왼쪽 옆 수거함 위를 가정.
+    # 수거함 높이·위치가 정해지면 바꾼다 (todo.md)
+    place_poses: [drop, bin]
+    place:
+      # 발제 경기장 수거함: 로봇 왼쪽 0.30 m 에 수거함 중심, 앞 턱(25 mm) 위로 수평으로 넣는다 (벽 160 mm)
+      bin: [0.0, 0.30, 0.25, 0.0]
+      drop: [0.0, 0.24, 0.20, 60.0]   # 60°: 45° 에서는 상자가 손가락 사이에 끼어 안 떨어졌다 (Isaac)

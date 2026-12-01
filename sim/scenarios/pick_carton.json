@@ -1,0 +1,22 @@
+{
+  "description": "팔 단독 시험 (carton): 물체 중심을 바퀴와 겹치지 않는 곳에, 축은 팔 방향. sim/run.sh --pick-test --scenario pick_carton",
+  "robot_start": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "objects": [
+    {
+      "name": "carton_1",
+      "class": "carton",
+      "xy": [
+        -0.06,
+        0.225
+      ],
+      "yaw": 1.4821
+    }
+  ],
+  "bins": [],
+  "arm_yaw_deg": 84.7,
+  "drop_offset_m": 0.24
+}

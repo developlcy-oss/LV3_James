@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>recycle_perception</name>
+  <version>0.1.0</version>
+  <description>2D 탐지 + aligned depth → odom 기준 물체 3D 위치 (object_localizer), 인식 launch</description>
+  <maintainer email="developlcy@gmail.com">James</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>vision_msgs</depend>
+  <depend>message_filters</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>tf2_eigen</depend>
+  <depend>eigen</depend>
+  <depend>recycle_interfaces</depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>recycle_perception_py</exec_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

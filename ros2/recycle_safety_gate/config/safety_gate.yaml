@@ -1,0 +1,45 @@
+# Safety Gate 기본값. 보수적으로 잡았다 — 실물에서 천천히 확인하며 올린다.
+safety_gate:
+  ros__parameters:
+    base:
+      input_topic: /cmd_vel
+      output_topic: /safety/cmd_vel_out
+      max_linear: 0.15         # m/s  (diff_drive 상한 0.26 보다 낮게)
+      max_angular: 0.8         # rad/s (상한 1.82)
+      max_linear_accel: 0.5
+      max_angular_accel: 2.0
+      input_timeout: 0.3       # s, 명령이 끊기면 감속 정지
+      output_rate: 30.0
+    require_heartbeat: false   # 미션 실행 시 true 권장 (recycle_bringup 이 설정)
+    heartbeat_timeout: 0.5
+    joint_state_timeout: 0.5
+    stream:                    # 연속 스트림 모드 (VLA 실행기처럼 토픽으로 점 하나짜리 작은 걸음을 5 Hz 로 보내는 입력)
+      enabled: false           # 기본 꺼짐. 켜도 관절 한계·구간 속도·충돌 상자·NaN 검사는 그대로
+      min_first_point_time: 0.2  # s. 작은 걸음일 때만 이 하한 (아니면 채널 값)
+      timeout: 0.5             # s. 걸음이 끊기면 실행 중인 걸음을 취소 → 현재 위치에서 정지
+      min_period: 0.1          # s. 실행 중인 걸음을 이보다 자주 교체하지 않음 (방향을 계속 뒤집는 입력 차단)
+    keepout:
+      links: [base_link, camera_link]
+      margin: 0.02             # m. D435 마운트 메시는 상자에 없으므로 여유를 둔다
+    arm:
+      joints: [joint1, joint2, joint3, joint4]
+      limit_margin: 0.05       # rad, URDF(9fbf0c1) 한계 안쪽으로
+      max_velocity: 0.6        # rad/s, 구간 평균
+      min_first_point_time: 0.5
+      max_duration: 60.0
+      check_collision: true
+      floor_clearance: 0.01
+      tip_floor_clearance: 0.0
+      sample_step: 0.02
+      stream_max_step: 0.1     # rad. 현재값 대비 이 이하만 스트림 걸음으로 본다
+      input_topic: /arm_controller/joint_trajectory
+      downstream_action: /arm_controller/follow_joint_trajectory
+    gripper:
+      joints: [gripper_left_joint]
+      limit_margin: 0.0
+      max_velocity: 0.03       # m/s
+      min_first_point_time: 0.3
+      max_duration: 10.0
+      stream_max_step: 0.006   # m. max_velocity 0.03 m/s × 첫 점 0.2 s
+      input_topic: /gripper_controller/joint_trajectory
+      downstream_action: /gripper_controller/follow_joint_trajectory

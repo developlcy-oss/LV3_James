@@ -1,0 +1,8 @@
+# sim/make_map.py 가 생성 (발제 에셋 build_usd.py 좌표). map 원점 = 경기장 원점 (왼쪽 아래 외벽 기둥 중심)
+image: project3.pgm
+mode: trinary
+resolution: 0.025
+origin: [-0.25, -0.25, 0.0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.25

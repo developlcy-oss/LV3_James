@@ -1,0 +1,20 @@
+# 팔 작업. 모든 궤적은 recycle_safety_gate 를 거친다.
+string PICK=pick     # target 위치의 물체를 집어 운반 자세로
+string PLACE=place   # place_pose 로 가서 놓고 운반 자세로
+string HOME=home
+string CARRY=carry
+
+string task
+geometry_msgs/PointStamped target   # pick: 파지점 (아무 frame, TF 로 변환)
+float64 approach_pitch_rad          # pick: 0 = 옆에서, pi/2 = 위에서
+string place_pose                   # place: 파라미터에 정의된 자세 이름
+float64 object_width_m              # pick·place: 손가락 사이에 들어갈 물체 폭 [m]. >0 이면 닫힌 간격으로 빈손 판정
+                                    #   (pick: 닫은 뒤·들어 올린 뒤, place: 놓으러 가기 전)
+float64 grasp_depth_m               # pick (place 는 빈손 판정에만): target(물체 중심)을 end_effector_link 보다 이만큼 손가락 안쪽(뿌리 쪽)에 둔다 [m]
+                                    #   손끝 패드는 완전히 닫아도 약 30 mm, 뿌리 블록은 0 mm (gripper 메시 측정)
+---
+bool success
+string message
+float64 gripper_position            # 닫은 뒤 그리퍼 관절 값 [m] (빈손 판정 근거)
+---
+string stage

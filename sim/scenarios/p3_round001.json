@@ -1,0 +1,6 @@
+{
+  "description": "발제 경기장 (project3_isaac_assets), 회차 round_001, 장애물 없음 (전체 공정 평가 회차)",
+  "world": "project3",
+  "round": "usd/rounds/round_001.json",
+  "obstacle": "none"
+}

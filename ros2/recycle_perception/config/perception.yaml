@@ -1,0 +1,40 @@
+# 인식 파이프라인 기본 파라미터. launch 인자로 준 값이 이 파일보다 우선한다.
+# 2D 탐지기는 아직 정하지 않았다 (todo.md #3). 시뮬레이션에서는 sim_color_detector 를 쓴다.
+sim_color_detector:
+  ros__parameters:
+    image_topic: /camera/color/image_raw
+    min_area_px: 120.0
+    max_rate_hz: 5.0
+    # "클래스:h_lo,s_lo,v_lo,h_hi,s_hi,v_hi" (OpenCV HSV). sim/scenarios 의 물체 색과 맞춘다.
+    color_ranges: ["can:0,120,60,8,255,255", "can:172,120,60,180,255,255",
+                   "pet:100,120,60,125,255,255", "carton:20,120,80,35,255,255"]
+
+vlm_verifier:
+  ros__parameters:
+    ollama_url: http://localhost:11434
+    model: qwen3-vl:4b          # vision 지원 모델이어야 한다 (ollama show <model> 의 capabilities)
+    request_timeout_s: 45.0
+    keep_alive: 10m
+    enforce: true              # false 면 판단을 기록만 하고 항상 통과
+    crop_size_m: 0.25
+    image_topic: /camera/color/image_raw
+    use_compressed: false
+    camera_info_topic: /camera/color/camera_info
+    save_crops_dir: ""         # 예: ~/.ros/recycle_logs/vlm_crops
+
+object_localizer:
+  ros__parameters:
+    detections_topic: /recycle/detections_2d
+    depth_topic: /camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /camera/color/camera_info
+    target_frame: odom
+    roi_scale: 0.5             # bbox 중앙 50% 영역의 깊이 중앙값
+    min_valid_ratio: 0.2
+    min_depth_m: 0.2           # D435 640x480 최소거리 실측 후 조정 (tools/analysis/d435.yaml)
+    max_depth_m: 3.0
+    depth_unit_m: 0.001
+    # 표면 → 중심 보정 (누운 원기둥·상자를 옆에서 볼 때 반지름·반폭). tools/analysis/objects.yaml 치수와 맞춘다.
+    center_offsets: ["can:0.033", "pet:0.0325", "carton:0.03"]        # 16UC1 한 단위 (realsense 기본 1 mm)
+    tf_timeout_s: 0.1
+    sync_queue_size: 30        # 깊이 30 Hz 기준 약 1 초
+    sync_max_interval_s: 0.1

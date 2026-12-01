@@ -1,0 +1,8 @@
+# 대상 지정 수거: classes 에 든 종류만 집어 각자의 수거함에 넣는다. 다른 종류는 건드리지 않는다.
+# 한 번에 하나씩: 받침대에서 집으면 바로 그 수거함에 놓고 다음 받침대로. 받침대는 현재 위치에서 가까운 곳부터.
+# 실행 중에 오면 대기열에 넣고, 지금 작업이 끝나면 이어서 한다. (/mission/start 는 전부 수거, /mission/stop 은 대기열까지 비움)
+string[] classes    # can | pet | carton (mission.yaml classes). 비면 전부
+string[] stations   # Space1 | Space2 | Space3 (mission.yaml stations). 비면 전부 (가까운 곳부터 찾아다님)
+---
+bool success
+string message      # "시작 ..." 또는 "대기 N번째 ..."

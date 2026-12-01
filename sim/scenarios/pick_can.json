@@ -1,0 +1,22 @@
+{
+  "description": "팔 단독 시험 (can): 물체 중심을 바퀴와 겹치지 않는 곳에, 축은 팔 방향. sim/run.sh --pick-test --scenario pick_can",
+  "robot_start": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "objects": [
+    {
+      "name": "can_1",
+      "class": "can",
+      "xy": [
+        -0.06,
+        0.235
+      ],
+      "yaw": 1.4859
+    }
+  ],
+  "bins": [],
+  "arm_yaw_deg": 84.7,
+  "drop_offset_m": 0.24
+}
