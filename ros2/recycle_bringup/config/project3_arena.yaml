@@ -1,0 +1,15 @@
+# sim/make_map.py 가 발제 에셋 좌표로 생성. 직접 고치지 말 것 (에셋이 바뀌면 다시 생성).
+region_item_detector:
+  ros__parameters:
+    map_frame: map
+    output_frame: odom
+    # 이름:stand|bin:cx,cy,yaw_deg,half_x,half_y,surface_z (map)
+    regions:
+      - "Space1:stand:0.7000,5.6500,0,0.1025,0.1025,0.07"
+      - "Space2:stand:3.7300,5.5000,-90,0.1025,0.1025,0.07"
+      - "Space3:stand:3.7500,0.7500,180,0.1025,0.1025,0.07"
+      - "BinCan:bin:0.2250,2.9000,0,0.0700,0.0950,0.003"
+      - "BinPet:bin:0.2250,2.4000,0,0.0700,0.0950,0.003"
+      - "BinPaper:bin:0.2250,1.9000,0,0.0700,0.0950,0.003"
+    # 클래스:최저:최고:보이는면→중심 [m]. 슬림 캔 0.134, 페트 0.210, 종이팩 0.095 (에셋 props)
+    height_classes: ["carton:0.06:0.115:0.024", "can:0.115:0.17:0.017", "pet:0.17:0.30:0.021"]

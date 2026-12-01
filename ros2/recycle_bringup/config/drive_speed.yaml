@@ -1,0 +1,15 @@
+# 주행 속도 — 이 파일 하나에서 정한다.
+#   robot.launch.py      → Safety Gate 바퀴 상한 (base.max_linear 등, safety_gate.yaml 값을 덮어씀)
+#   navigation.launch.py → Nav2 MPPI·복구 동작 한계 (vx_max, wz_max, ax_max, az_max)
+#   mission.launch.py, sim/make_mission_params.py → mission_manager 정밀 이동·운반 비율
+# 하드웨어 상한: TurtleBot3 Waffle 0.26 m/s, 1.82 rad/s (upstream diff_drive). 이 값을 넘기면 노드가 시작을 거부한다.
+# ⚠️ 시뮬레이션 기준 값 (2026-12-01, 이전 대비 약 2배). 실물 첫 시험은 max_linear 0.10~0.15 로 낮춰 시작할 것.
+drive_speed:
+  max_linear: 0.26          # m/s   Nav2 최대 전진 = Gate 상한 (이전 0.15)
+  max_angular: 1.0          # rad/s Nav2 최대 회전 = Gate 상한 (이전 Nav2 0.5 / Gate 0.8)
+  max_linear_accel: 0.5     # m/s²  Gate·Nav2 가감속 (물품이 빠지지 않게 그대로)
+  max_angular_accel: 2.0    # rad/s² Gate 상한
+  nav_angular_accel: 1.0    # rad/s² Nav2 MPPI·spin 각가속 (Gate 보다 낮게)
+  precise_linear: 0.20      # m/s   미션 odom 정밀 이동 (받침대·수거함 앞, 이전 0.10)
+  precise_angular: 1.0      # rad/s (이전 0.5)
+  carry_scale: 0.5          # 물품을 든 동안 위 속도들에 곱하는 비율 (미션 odom + Nav2 /speed_limit)

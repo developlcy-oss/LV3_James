@@ -1,0 +1,124 @@
+# mission_manager 기본 파라미터. 속도는 보수적 값 (Safety Gate 가 최종 제한).
+# 좌표: 물체·수거함은 odom (bin_frame), grasp_cell 은 base_footprint (x 앞, y 왼쪽) [m].
+mission_manager:
+  ros__parameters:
+    control_rate_hz: 20.0          # cmd_vel 발행 주기 (≤ 50)
+    publish_heartbeat: true        # /safety/heartbeat 10 Hz
+    heartbeat_rate_hz: 10.0
+    stop_repeat: 5                 # 정지 시 0 명령 횟수
+
+    # 이동 (회전 → 직진 → 회전, odom P 제어)
+    # max_linear_mps · max_angular_rps · carry_speed_scale 는 recycle_bringup/config/drive_speed.yaml 에서
+    # (mission.launch.py, sim/make_mission_params.py 가 넣음). 여기 없으면 노드 기본값 0.10 m/s · 0.5 rad/s · 0.5
+    min_linear_mps: 0.02
+    min_angular_rps: 0.10
+    k_linear: 1.0
+    k_angular: 1.5
+    position_tolerance_m: 0.02
+    yaw_tolerance_rad: 0.03
+    heading_tolerance_rad: 0.15
+    segment_timeout_s: 60.0
+    odom_timeout_s: 0.5
+    require_scan: true
+    scan_timeout_s: 0.5
+    scan_yaw_offset_rad: 0.0       # LaserScan 0 rad 가 차체 앞이 아니면 보정
+    stop_distance_m: 0.25
+    front_half_angle_deg: 30.0     # 전방 섹터 반각 (일반 이동)
+    final_front_half_angle_deg: 15.0  # FINAL_MOVE 마지막 직진 (물체가 옆으로 지나감)
+    obstacle_wait_s: 5.0
+
+    # 탐색
+    search_step_deg: 30.0
+    search_max_deg: 360.0
+    search_dwell_s: 1.5            # 각 방향에서 멈춰서 관측하는 시간
+    observe_settle_s: 0.3
+    merge_radius_m: 0.10
+    min_score: 0.5
+    min_observations: 3
+    max_target_distance_m: 3.0
+    max_retries: 2                 # 같은 목표 실패가 이 횟수를 넘으면 제외
+    retry_match_radius_m: 0.15
+    max_cycles: 0                  # 0 = 무제한
+
+    # 접근·재관측 (D435 는 차체 x ≥ 약 0.40 m 부터 봄)
+    standoff_m: 0.55
+    reobserve_frames: 10
+    reobserve_match_radius_m: 0.15
+    max_position_std_m: 0.02
+    reobserve_timeout_s: 5.0
+    final_pre_m: 0.40              # 최종 pose 뒤 이 거리에서 진행 방향으로 직진 진입
+    speed_limit_topic: /speed_limit
+    pick_backout_m: 0.40           # stations: PICK 뒤 회전 없이 후진 (든 물품이 받침대를 치지 않게). 0 = 끔
+    final_tolerance_m: 0.03        # 도착 후 물체의 base 좌표와 grasp_cell 차이 허용
+
+    # 팔·수거함
+    arm_task_timeout_s: 60.0
+    bin_frame: odom
+    use_nav2: false
+    nav2_action: navigate_to_pose
+    nav2_timeout_s: 180.0
+    # 들고 있을 때만 넓은 footprint (Nav2 costmap). 실물 Nav2 를 쓰면 같은 토픽. 빈 목록이면 끔
+    footprint_topics: [/local_costmap/footprint, /global_costmap/footprint]
+    footprint_empty: [-0.205, -0.16, 0.125, -0.16, 0.125, 0.16, -0.205, 0.16]   # 차체 (upstream nav2.yaml)
+    footprint_carry: [-0.205, -0.16, 0.125, -0.16, 0.125, 0.22, -0.205, 0.22]   # 왼쪽에 든 팔·물품
+    stall_s: 5.0                   # 직진 중 이 시간 동안 stall_move_m 도 못 가면 멈춤으로 판단
+    stall_move_m: 0.005
+    stall_accept_m: 0.06           # 멈췄을 때 목표까지 이 안이면 그 구간 도착 (다음 검사가 판단), 아니면 실패
+    rank_timeout_s: 10.0           # stations: 가까운 받침대 고를 때 Nav2 경로 계획 대기 (차례로, 넘으면 직선거리)
+    relocalize_s: 2.0              # 멈춰서 AMCL 강제 갱신 (받침대 관측·수거함 접근·확인 전). 0 = 끔
+    relocalize_service: /request_nomotion_update
+
+    # 확인
+    verify_frames: 10
+    verify_min_hits: 2
+    verify_radius_m: 0.12
+    verify_min_distance_m: 0.5
+    verify_max_distance_m: 2.0
+    verify_timeout_s: 5.0
+
+    log_dir: ~/.ros/recycle_logs
+
+    # VLM 작업 대상 판단 (재관측 후 1회, 거부되면 이 목표 제외). vlm_verifier 노드 필요.
+    use_vlm: false
+    vlm_service: /recycle/vlm_check
+    vlm_timeout_s: 60.0
+
+    # 시작 시 grasp_cell 검사 (/robot_description, recycle_kinematics)
+    check_grasp_ik: true
+    keepout_margin_m: 0.025        # arm_task_server keepout_margin 과 같게 (manipulation.yaml)
+    floor_clearance_m: 0.01
+    ik_limit_margin_rad: 0.06      # arm_task_server limit_margin 과 같게
+    grasp_check_tolerance_m: 0.01  # cell ±1 cm 도 IK 가능해야 통과
+
+    classes: [can, pet, carton]
+    # grasp_cell: tools/analysis/reach_fov.py (9fbf0c1 URDF, margin 0.02) 의 누운 물체 위 파지 영역
+    #   x ≈ -0.16 ~ 0.02, y ≈ 0.19 ~ 0.24 의 가운데. y 여유가 ±2.5 cm 뿐이라 odom 오차에 민감.
+    # bin_pose: [x, y, yaw] (bin_frame). 측정 전이라 비워 둔다 (비어 있으면 그 사이클 실패).
+    #   예) bin_pose: [1.0, -0.5, 0.0]
+    # grasp_cell = 물체 "중심" 이 올 곳. 누운 물체 축은 팔 방향이어야 위에서 집을 수 있다 (손목 회전 없음, todo.md #4).
+    # 축이 로봇 쪽을 향하므로 로봇 쪽 끝이 바퀴(y≈0.153)와 겹치지 않게 중심을 바깥에 두고,
+    # 긴 물체(페트)는 grasp_inward_m 만큼 안쪽을 집는다. Isaac 팔 단독 시험(sim/run.sh --pick-test) 으로 확인한 값.
+    can:
+      grasp_cell: [-0.06, 0.23]
+      approach_pitch_deg: 90.0     # 위에서 (누운 캔)
+      grasp_height_m: 0.033
+      grasp_width_m: 0.066
+      grasp_inward_m: 0.0
+      object_length_m: 0.122
+      place_pose: drop
+    pet:
+      grasp_cell: [-0.06, 0.27]
+      approach_pitch_deg: 90.0     # 위에서 (누운 페트 몸통)
+      grasp_height_m: 0.033
+      grasp_width_m: 0.065
+      grasp_inward_m: 0.04         # 중심에서 4 cm 안쪽 (팔이 닿는 y ≈ 0.19~0.24)
+      object_length_m: 0.205
+      place_pose: drop
+    carton:
+      grasp_cell: [-0.06, 0.225]
+      approach_pitch_deg: 90.0     # 위에서 (누운 우유팩)
+      grasp_height_m: 0.030
+      grasp_width_m: 0.060
+      grasp_inward_m: 0.0
+      object_length_m: 0.10
+      place_pose: drop

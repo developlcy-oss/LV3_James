@@ -1,0 +1,20 @@
+{
+  "description": "기본 시나리오: upstream Isaac 방(4x4 m, 벽, 상자 장애물)에 물체 3개와 수거함 3개. 로봇은 원점에서 +x 를 보고 시작한다 (odom = world).",
+  "robot_start": [0.0, 0.0, 0.0],
+  "objects": [
+    {"name": "can_1",    "class": "can",    "xy": [1.00, -0.60], "yaw": "auto"},
+    {"name": "pet_1",    "class": "pet",    "xy": [0.20,  1.00], "yaw": "auto"},
+    {"name": "carton_1", "class": "carton", "xy": [-0.90, -0.70], "yaw": "auto"}
+  ],
+  "bins": [
+    {"class": "can",    "xy": [-1.50,  1.50], "robot_yaw": 0.0},
+    {"class": "pet",    "xy": [ 1.50, -1.50], "robot_yaw": 3.14159},
+    {"class": "carton", "xy": [-1.50, -1.50], "robot_yaw": 3.14159}
+  ],
+  "notes": [
+    "yaw auto: 누운 물체의 축을 로봇 시작점에서 본 방위 + arm_yaw_deg 로 둔다. OpenManipulator-X 는 손목 회전이 없어 위에서 집을 때 손가락 방향이 팔 방향으로 고정되기 때문 (todo.md #4).",
+    "robot_yaw: 수거함 앞에서 로봇이 볼 방향. 로봇 왼쪽 drop_offset_m 위치에 수거함이 오도록 bin_pose 를 계산한다 (manipulation.yaml place.drop)."
+  ],
+  "arm_yaw_deg": 84.7,
+  "drop_offset_m": 0.24
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>recycle_manipulation</name>
+  <version>0.1.0</version>
+  <description>ArmTask 액션 서버: IK 로 pick/place 자세를 만들어 Safety Gate 로 보낸다</description>
+  <maintainer email="developlcy@gmail.com">James</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>trajectory_msgs</depend>
+  <depend>control_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>recycle_interfaces</depend>
+  <depend>recycle_kinematics</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

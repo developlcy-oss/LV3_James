@@ -1,0 +1,43 @@
+#usda 1.0
+(
+    subLayers = [
+        @../project3_world.usda@
+    ]
+)
+
+over "World"
+{
+    over "Project3"
+    {
+        over "Items"
+        {
+            over "Item1" (
+                prepend references = @../props/can_slim.usda@
+            )
+            {
+                float xformOp:rotateZ = -18.2
+                double3 xformOp:translate = (3.6977, 5.4994, 0.0705)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+            }
+
+            over "Item2" (
+                prepend references = @../props/pet_bottle.usda@
+            )
+            {
+                float xformOp:rotateZ = -146.2
+                double3 xformOp:translate = (3.7682, 0.7846, 0.0705)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+            }
+
+            over "Item3" (
+                prepend references = @../props/paper_pack.usda@
+            )
+            {
+                float xformOp:rotateZ = -24.2
+                double3 xformOp:translate = (0.6495, 5.6859, 0.0705)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+            }
+        }
+    }
+}
+

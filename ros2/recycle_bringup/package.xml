@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>recycle_bringup</name>
+  <version>0.1.0</version>
+  <description>분리수거 로봇 실행 구성 (Pi 로봇 / mock / 인식 / 미션 / 기록)</description>
+  <maintainer email="developlcy@gmail.com">James</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>turtlebot3_manipulation_bringup</exec_depend>
+  <exec_depend>turtlebot3_manipulation_description</exec_depend>
+  <exec_depend>turtlebot3_manipulation_hardware</exec_depend>
+  <exec_depend>coin_d4_driver</exec_depend>
+  <exec_depend>realsense2_camera</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>ros2_controllers</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>rosbag2</exec_depend>
+  <exec_depend>recycle_safety_gate</exec_depend>
+  <exec_depend>recycle_manipulation</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

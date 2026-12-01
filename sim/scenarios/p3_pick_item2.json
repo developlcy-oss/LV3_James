@@ -1,0 +1,7 @@
+{
+  "description": "팔 단독 시험: round_001 Item2 pet (공간3) 을 집는 자세에서 시작",
+  "world": "project3",
+  "round": "usd/rounds/round_001.json",
+  "obstacle": "none",
+  "robot_start": "grasp:Item2"
+}

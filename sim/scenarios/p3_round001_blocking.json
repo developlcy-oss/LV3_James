@@ -1,0 +1,6 @@
+{
+  "description": "발제 경기장, round_001, 장애물 blocking (공간3 입구를 막음 → 안전 대기 시험)",
+  "world": "project3",
+  "round": "usd/rounds/round_001.json",
+  "obstacle": "blocking"
+}

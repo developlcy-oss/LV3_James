@@ -1,0 +1,26 @@
+{
+  "seed": 1,
+  "items": [
+    {
+      "item": "can_slim",
+      "space": "Space2",
+      "x_m": 3.6977,
+      "y_m": 5.4994,
+      "yaw_deg": -18.2
+    },
+    {
+      "item": "pet_bottle",
+      "space": "Space3",
+      "x_m": 3.7682,
+      "y_m": 0.7846,
+      "yaw_deg": -146.2
+    },
+    {
+      "item": "paper_pack",
+      "space": "Space1",
+      "x_m": 0.6495,
+      "y_m": 5.6859,
+      "yaw_deg": -24.2
+    }
+  ]
+}

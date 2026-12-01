@@ -1,0 +1,25 @@
+# 빌드 결과 (colcon) — 저장소 최상위에서 빌드했을 때만. 앞의 / 가 없으면 ros2/*/src/ (C++ 소스) 까지 빠진다
+/build/
+/install/
+/log/
+/src/
+
+# 파이썬·테스트 캐시
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 분석 결과 그림 (tools/analysis/reach_fov.py)
+tools/analysis/out/
+
+# 시뮬레이션 실행 결과·개인 설정
+sim/runs/
+sim/sim.local.env
+
+# 작성자 PC 의 docker 실행 파일 (팀원은 docker 를 쓰지 않음 — sim/sim.env 의 native 모드)
+docker/
+
+# 편집기·에이전트 로컬 설정
+.claude/
+.vscode/
+.idea/

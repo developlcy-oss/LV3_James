@@ -1,0 +1,732 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LV3 James 분리수거 로봇</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* 레이아웃: 한 열 기술 문서. 위에 고정 목차, 노드 구조도가 맨 앞. 노드 계층마다 색 하나 (미션·인식·안전·팔·내비·제어·시뮬) */
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --surface-2: #eef1ee;
+  --fg: #1b2420;
+  --muted: #5b6862;
+  --line: #d5dcd7;
+  --accent: #1f7a5a;
+  --accent-fg: #ffffff;
+  --mission: #1f7a5a;  --mission-bg: #e3f2ea;
+  --percep: #2563a8;   --percep-bg: #e2ecf8;
+  --safety: #b4531a;   --safety-bg: #fbeadf;
+  --arm: #6b4bb3;      --arm-bg: #ece6f8;
+  --nav: #0e7c86;      --nav-bg: #ddf1f2;
+  --ctrl: #55605a;     --ctrl-bg: #e7ebe8;
+  --sim: #7a6a2c;      --sim-bg: #f4efd9;
+  --ai: #b0337a;       --ai-bg: #fbe4f0;
+  --ok: #1f7a4a;  --ok-bg: #dcf1e4;
+  --warn: #9a6400; --warn-bg: #fbefd2;
+  --bad: #b2302a; --bad-bg: #fadfdc;
+  --info: #2c5d9b; --info-bg: #e0e9f6;
+  --code-bg: #eef1ee;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121714; --surface: #1a211d; --surface-2: #222b26; --fg: #e3e9e5; --muted: #9aa8a0; --line: #33403a;
+    --accent: #4cc392; --accent-fg: #0d1a14;
+    --mission: #5cc99c; --mission-bg: #18332a; --percep: #7fb0ea; --percep-bg: #1a2a40;
+    --safety: #f0a06a; --safety-bg: #3a2416; --arm: #b39bf0; --arm-bg: #2a2340;
+    --nav: #5ccad3; --nav-bg: #163336; --ctrl: #aab6af; --ctrl-bg: #262e2a; --sim: #d6c06a; --sim-bg: #33301a; --ai: #f08cc4; --ai-bg: #3a1c2e;
+    --ok: #6fd39c; --ok-bg: #173325; --warn: #f0c060; --warn-bg: #3a2f12; --bad: #f08a80; --bad-bg: #3e1c19;
+    --info: #8ab4ec; --info-bg: #1b2a40; --code-bg: #222b26;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121714; --surface: #1a211d; --surface-2: #222b26; --fg: #e3e9e5; --muted: #9aa8a0; --line: #33403a;
+  --accent: #4cc392; --accent-fg: #0d1a14;
+  --mission: #5cc99c; --mission-bg: #18332a; --percep: #7fb0ea; --percep-bg: #1a2a40;
+  --safety: #f0a06a; --safety-bg: #3a2416; --arm: #b39bf0; --arm-bg: #2a2340;
+  --nav: #5ccad3; --nav-bg: #163336; --ctrl: #aab6af; --ctrl-bg: #262e2a; --sim: #d6c06a; --sim-bg: #33301a; --ai: #f08cc4; --ai-bg: #3a1c2e;
+  --ok: #6fd39c; --ok-bg: #173325; --warn: #f0c060; --warn-bg: #3a2f12; --bad: #f08a80; --bad-bg: #3e1c19;
+  --info: #8ab4ec; --info-bg: #1b2a40; --code-bg: #222b26;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.65; margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 0 64px; }
+h1, h2, h3, h4 { text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.45rem; font-weight: 700; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+h4 { font-size: 0.95rem; font-weight: 600; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+
+/* 머리 */
+header.top { padding-block: 40px 24px; display: grid; gap: 14px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { max-width: 70ch; color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.fact { font-family: var(--font-mono); font-size: 0.8rem; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+
+/* 목차 */
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav.toc .inner { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 8px; display: flex; gap: 4px; overflow-x: auto; }
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); font-size: 0.88rem; padding: 6px 10px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--surface-2); outline: none; }
+nav.toc a span { font-family: var(--font-mono); color: var(--muted); margin-right: 4px; }
+
+section { padding-top: 44px; display: grid; gap: 18px; scroll-margin-top: 56px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--fg); padding-bottom: 8px; }
+.sec-head .num { font-family: var(--font-mono); color: var(--muted); font-size: 0.85rem; display: block; }
+
+/* 전환 버튼 */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: inherit; font-size: 0.9rem; border: 0; background: transparent; color: var(--fg); padding: 7px 16px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* 구조도 */
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+.diagram svg { display: block; min-width: 860px; width: 100%; height: auto; }
+.diagram.wide { --dw: min(1300px, calc(100vw - 48px)); width: var(--dw); margin-left: calc((100% - var(--dw)) / 2); justify-self: start; }
+.diagram.wide svg { min-width: 1000px; }
+svg .colband { fill: var(--surface-2); fill-opacity: 0.55; }
+svg .colband.pband { fill: var(--percep-bg); fill-opacity: 0.5; }
+svg .coltitle { font-family: var(--font-body); font-size: 14px; font-weight: 700; fill: var(--fg); }
+svg .coltitle.ptitle { fill: var(--percep); }
+svg .nm-s { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+.k-ai rect { fill: var(--ai-bg); stroke: var(--ai); stroke-width: 2; }
+.k-ai.plan rect { stroke-dasharray: 7 4; }
+svg .tagt { font-family: var(--font-body); font-size: 11px; font-weight: 700; fill: var(--ai); }
+svg .edge.plan { stroke-dasharray: 6 4; }
+svg .step circle { fill: var(--fg); }
+svg .step text { font-family: var(--font-mono); font-size: 11px; font-weight: 700; fill: var(--bg); }
+.steps-list { margin: 0; padding-left: 1.6em; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2px 24px; font-size: 0.9rem; }
+.legend b { color: var(--fg); font-weight: 600; }
+svg .navgroup { fill: none; stroke: var(--nav); stroke-dasharray: 6 4; stroke-width: 1.2; }
+
+svg .box rect { stroke-width: 1.5; }
+svg text { font-family: var(--font-body); fill: var(--fg); }
+svg .nm { font-family: var(--font-mono); font-size: 14px; font-weight: 600; }
+svg .rl { font-size: 12px; fill: var(--muted); }
+svg .lane { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+svg .laneline { stroke: var(--line); stroke-dasharray: 3 5; }
+svg .edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+svg .edge.hot { stroke: var(--safety); stroke-width: 1.8; }
+svg .el { font-family: var(--font-mono); font-size: 10.5px; fill: var(--fg); }
+svg .elbg { fill: var(--surface); }
+svg .arrow { fill: var(--muted); }
+svg .arrow.hot { fill: var(--safety); }
+.k-mission rect { fill: var(--mission-bg); stroke: var(--mission); }
+.k-percep rect { fill: var(--percep-bg); stroke: var(--percep); }
+.k-safety rect { fill: var(--safety-bg); stroke: var(--safety); }
+.k-arm rect { fill: var(--arm-bg); stroke: var(--arm); }
+.k-nav rect { fill: var(--nav-bg); stroke: var(--nav); }
+.k-ctrl rect { fill: var(--ctrl-bg); stroke: var(--ctrl); }
+.k-sim rect { fill: var(--sim-bg); stroke: var(--sim); }
+.k-user rect { fill: var(--surface); stroke: var(--muted); }
+.k-sens rect { fill: var(--surface); stroke: var(--muted); }
+svg .pgroup { fill: var(--percep-bg); fill-opacity: 0.35; stroke: var(--percep); stroke-dasharray: 6 4; stroke-width: 1.2; }
+svg .lane.plane { fill: var(--percep); font-weight: 600; }
+body[data-mode="brief"] .d { display: none; }
+body[data-mode="detail"] .b { display: none; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1.5px solid; }
+
+/* 노드 카드 */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; border-top: 4px solid var(--c, var(--line)); }
+.card .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.card .hd h4 { font-family: var(--font-mono); font-size: 0.95rem; overflow-wrap: anywhere; }
+.where { font-size: 0.75rem; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.card .role { font-size: 0.92rem; }
+.io { display: grid; grid-template-columns: 4.2em 1fr; gap: 4px 10px; font-size: 0.83rem; }
+.io dt { color: var(--muted); }
+.io dd { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; overflow-wrap: anywhere; min-width: 0; }
+.card ul { margin: 0; padding-left: 1.1em; font-size: 0.86rem; }
+
+/* 표 */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--surface-2); font-weight: 600; font-size: 0.82rem; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; font-family: var(--font-mono); font-size: 0.82rem; }
+td code { white-space: nowrap; }
+
+/* 상태 칩 */
+.chip { display: inline-block; font-size: 0.74rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.c-ok { background: var(--ok-bg); color: var(--ok); }
+.c-warn { background: var(--warn-bg); color: var(--warn); }
+.c-bad { background: var(--bad-bg); color: var(--bad); }
+.c-info { background: var(--info-bg); color: var(--info); }
+.c-mute { background: var(--surface-2); color: var(--muted); }
+
+/* 상태 흐름 */
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: var(--font-mono); font-size: 0.82rem; }
+.flow .st { padding: 4px 10px; border-radius: 6px; background: var(--mission-bg); color: var(--fg); border: 1px solid var(--mission); }
+.flow .st.alt { background: var(--safety-bg); border-color: var(--safety); }
+.flow .ar { color: var(--muted); }
+
+.sub { display: grid; gap: 10px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.two > * { min-width: 0; }
+
+/* 명령 블록 */
+.cmd { display: flex; gap: 8px; align-items: stretch; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.cmd pre { margin: 0; padding: 10px 12px; overflow-x: auto; flex: 1; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5; min-width: 0; }
+.cmd button { font: inherit; font-size: 0.78rem; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--muted); padding: 0 12px; cursor: pointer; }
+.cmd button:hover, .cmd button:focus-visible { color: var(--fg); background: var(--surface-2); outline: none; }
+
+/* TODO */
+.todo-group { display: grid; gap: 8px; }
+.todo-group h3 { display: flex; align-items: center; gap: 8px; }
+.todo { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c, var(--line)); border-radius: 8px; padding: 10px 14px; display: grid; gap: 4px; }
+.todo .t { font-weight: 600; }
+.todo .why { font-size: 0.86rem; color: var(--muted); }
+.p-high { --c: var(--bad); }
+.p-mid { --c: var(--warn); }
+.p-real { --c: var(--info); }
+.p-dec { --c: var(--muted); }
+
+.done-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.done { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.done ul { margin: 0; padding-left: 1.1em; font-size: 0.88rem; }
+
+.note { font-size: 0.85rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+footer { margin-top: 48px; font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+
+@media (max-width: 560px) {
+  .wrap { padding-inline: 16px; }
+  nav.toc .inner { padding-inline: 16px; }
+  .io { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+</style>
+
+<nav class="toc" aria-label="목차"><div class="inner">
+  <a href="#nodes"><span>1</span>노드 구성</a>
+  <a href="#spec"><span>2</span>상세 명세</a>
+  <a href="#run"><span>3</span>실행 · 테스트</a>
+  <a href="#todo"><span>4</span>TODO</a>
+  <a href="#done"><span>5</span>완료된 부분</a>
+  <a href="#summary"><span>6</span>정리 표</a>
+</div></nav>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">PJ3 · LV3_James · 2026-11-30 기준</div>
+  <h1>TurtleBot3 Waffle + OpenManipulator-X 분리수거 로봇</h1>
+  <p class="lede">받침대(Space1~3)에 놓인 알루미늄 캔·빈 페트병(500 ml)·우유 종이팩을 찾아 집고, 종류별 수거함에 넣는 로봇입니다.
+    제어·안전·좌표는 C++, 판단(VLM)은 Python 으로 나눴고, 발제 경기장(project3_isaac_assets)을 Isaac Sim 에서 그대로 돌려 확인합니다.
+    작업은 "페트병만 수거" 처럼 종류·구역을 지정해 지시합니다 (<code>/mission/collect</code>).</p>
+  <div class="facts">
+    <span class="fact">ROS 2 Lyrical</span>
+    <span class="fact">Isaac Sim 6.2</span>
+    <span class="fact">Nav2 (AMCL · MPPI)</span>
+    <span class="fact">VLM qwen3-vl:4b (Ollama)</span>
+    <span class="fact">ROS 패키지 8개</span>
+    <span class="fact">단위 테스트 100 · 실패 0</span>
+    <span class="fact">기준선 waffle-mpx-lyrical 9fbf0c1</span>
+  </div>
+</header>
+
+<!-- ============================== 1 노드 구성 ============================== -->
+<section id="nodes">
+  <div class="sec-head">
+    <div><span class="num">1</span><h2>노드 구성과 구조</h2></div>
+    <div class="seg" role="group" aria-label="보기 방식">
+      <button type="button" id="mode-brief" aria-pressed="true">간략</button>
+      <button type="button" id="mode-detail" aria-pressed="false">상세</button>
+    </div>
+  </div>
+  <p class="b">왼쪽에서 오른쪽으로 흐릅니다: <strong>지시</strong> → <strong>인지</strong> → <strong>판단·계획</strong> → <strong>실행·안전</strong> → <strong>제어</strong>. 화살표의 번호가 일의 순서입니다 (아래 목록). 분홍은 AI(VLM·VLA). 바퀴·팔로 가는 모든 명령은 <strong>Safety Gate</strong> 를 지나야 로봇에 닿습니다. <span class="muted">상세 를 누르면 토픽·액션 이름과 실행 위치가 나옵니다.</span></p>
+  <p class="d">화살표 이름은 실제 ROS 토픽·서비스·액션입니다. 번호는 일의 순서 (아래 목록). 실행 위치: <strong>Pi</strong> (로봇, 끊겨도 안전해야 하는 것), <strong>노트북</strong> (GPU: VLM·Isaac Sim).</p>
+
+  <div class="diagram wide">
+  <svg viewBox="0 0 1300 560" role="img" aria-label="노드 구성도 (왼쪽에서 오른쪽, 번호는 일의 순서): 1 사람이 말로 지시, 2 VLM 이 작업으로 바꿔 mission_manager 에, 3 물체 인지 결과, 4 VLM 종류 확인, 5 Nav2 로 주행, 6 주행 명령이 Safety Gate 로, 7 팔 작업 요청, 8 팔 궤적이 Safety Gate 로, 9 검사를 통과한 명령이 바퀴·팔 컨트롤러로">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow hot" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+    <rect class="colband" x="12" y="36" width="200" height="514" rx="10"/><text class="coltitle" x="112" y="24" text-anchor="middle">① 지시</text><rect class="colband pband" x="232" y="36" width="342" height="514" rx="10"/><text class="coltitle ptitle" x="403" y="24" text-anchor="middle">② 인지 · Perception</text><rect class="colband" x="584" y="36" width="300" height="514" rx="10"/><text class="coltitle" x="734" y="24" text-anchor="middle">③ 판단 · 계획</text><rect class="colband" x="904" y="36" width="190" height="514" rx="10"/><text class="coltitle" x="999" y="24" text-anchor="middle">④ 실행 · 안전</text><rect class="colband" x="1114" y="36" width="176" height="514" rx="10"/><text class="coltitle" x="1202" y="24" text-anchor="middle">⑤ 제어</text>
+    <g><path class="edge" d="M112,116 L112,168" marker-end="url(#ah)"/><path class="edge" d="M204,200 L222,200 L222,46 L734,46 L734,58" marker-end="url(#ah)"/><path class="edge" d="M352,158 L367,158 L367,95 L380,95" marker-end="url(#ah)"/><path class="edge" d="M367,158 L367,232 L380,232" marker-end="url(#ah)"/><path class="edge" d="M570,95 L592,95" marker-end="url(#ah)"/><path class="edge" d="M592,160 L582,160 L582,232 L572,232" marker-start="url(#ah)" marker-end="url(#ah)"/><path class="edge" d="M352,360 L380,360" marker-end="url(#ah)"/><path class="edge" d="M570,340 L592,340" marker-end="url(#ah)"/><path class="edge" d="M297,390 L297,420 L700,420 L700,352" marker-end="url(#ah)"/><path class="edge" d="M734,190 L734,248" marker-end="url(#ah)"/><path class="edge hot" d="M874,300 L912,300" marker-end="url(#ahh)"/><path class="edge" d="M874,100 L912,100" marker-end="url(#ah)"/><path class="edge hot" d="M999,144 L999,208" marker-end="url(#ahh)"/><path class="edge hot" d="M874,160 L896,160 L896,240 L912,240" marker-end="url(#ahh)"/><path class="edge hot" d="M1084,280 L1122,280" marker-end="url(#ahh)"/><path class="edge hot" d="M1084,390 L1122,390" marker-end="url(#ahh)"/><path class="edge hot plan" d="M874,485 L912,485" marker-end="url(#ahh)"/></g>
+    <g class="box k-user"><rect x="20" y="60" width="184" height="56" rx="8"/><text class="nm" x="32" y="82">사람</text><text class="rl b" x="32" y="101">말로 지시</text><text class="rl d" x="32" y="101">운영자</text></g><g class="box k-ai plan"><rect x="20" y="170" width="184" height="92" rx="8"/><text class="nm" x="32" y="192">VLM 지시 해석</text><text class="tagt" x="194" y="192" text-anchor="end">시험</text><text class="rl b" x="32" y="211">말 → 작업 (종류·구역)</text><text class="rl d" x="32" y="211">qwen3-vl:4b</text><text class="rl d" x="32" y="228">지금은 시험용 해석만</text></g><g class="box k-sens"><rect x="242" y="128" width="110" height="60" rx="8"/><text class="nm" x="254" y="150">D435</text><text class="rl b" x="254" y="169">컬러 · 깊이</text><text class="rl d" x="254" y="169">realsense 드라이버</text></g><g class="box k-percep"><rect x="382" y="60" width="188" height="70" rx="8"/><text class="nm" x="394" y="82">region_item_detector</text><text class="rl b" x="394" y="101">물체 위치 · 종류</text><text class="rl d" x="394" y="101">C++ · 깊이 → 높이 분류</text></g><g class="box k-ai"><rect x="382" y="190" width="188" height="84" rx="8"/><text class="nm" x="394" y="212">vlm_verifier</text><text class="tagt" x="560" y="212" text-anchor="end">VLM</text><text class="rl b" x="394" y="231">VLM: 그 물건 맞나?</text><text class="rl d" x="394" y="231">qwen3-vl:4b (Ollama)</text><text class="rl d" x="394" y="248">Python · 노트북 GPU</text></g><g class="box k-sens"><rect x="242" y="330" width="110" height="60" rx="8"/><text class="nm" x="254" y="352">LiDAR</text><text class="rl b" x="254" y="371">360° 거리</text><text class="rl d" x="254" y="371">LDS 드라이버</text></g><g class="box k-percep"><rect x="382" y="325" width="188" height="70" rx="8"/><text class="nm" x="394" y="347">AMCL + 지도</text><text class="rl b" x="394" y="366">경기장 안 내 위치</text><text class="rl d" x="394" y="366">LiDAR ↔ 발제 지도</text></g><g class="box k-mission"><rect x="594" y="60" width="280" height="130" rx="8"/><text class="nm" x="606" y="82">mission_manager</text><text class="rl b" x="606" y="101">무엇을 · 어디서 · 어떤 순서로</text><text class="rl d" x="606" y="101">C++ · 작업 대기열 · 상태 기계</text><text class="rl d" x="606" y="118">가까운 받침대부터 · 하나씩</text></g><g class="box k-nav"><rect x="594" y="250" width="280" height="100" rx="8"/><text class="nm" x="606" y="272">Nav2</text><text class="rl b" x="606" y="291">받침대·수거함까지 주행</text><text class="rl d" x="606" y="291">planner · MPPI controller</text><text class="rl d" x="606" y="308">collision_monitor</text></g><g class="box k-ai plan"><rect x="594" y="440" width="280" height="90" rx="8"/><text class="nm" x="606" y="462">VLA 파지 정책</text><text class="tagt" x="864" y="462" text-anchor="end">계획</text><text class="rl b" x="606" y="481">영상 + 지시 → 팔 동작</text><text class="rl d" x="606" y="481">소형 VLA · 최종 파지 구간만</text><text class="rl d" x="606" y="498">데이터 수집부터 (공식 요구사항)</text></g><g class="box k-arm"><rect x="914" y="60" width="170" height="84" rx="8"/><text class="nm" x="926" y="82">arm_task_server</text><text class="rl b" x="926" y="101">집을 점 → 팔 궤적</text><text class="rl d" x="926" y="101">C++ · 해석적 IK</text><text class="rl d" x="926" y="118">빈손 판정</text></g><g class="box k-safety"><rect x="914" y="210" width="170" height="320" rx="8"/><text class="nm" x="926" y="232">safety_gate</text><text class="rl b" x="926" y="251">모든 명령 검사</text><text class="rl d" x="926" y="251">C++ · Pi</text></g><g class="box k-ctrl"><rect x="1124" y="250" width="156" height="60" rx="8"/><text class="nm" x="1136" y="272">diff_drive</text><text class="rl b" x="1136" y="291">바퀴</text><text class="rl d" x="1136" y="291">바퀴 컨트롤러</text></g><g class="box k-ctrl"><rect x="1124" y="355" width="156" height="70" rx="8"/><text class="nm" x="1136" y="377">팔 · 그리퍼</text><text class="rl b" x="1136" y="396">관절 궤적</text><text class="rl d" x="1136" y="396">arm · gripper (JTC)</text></g>
+    <text class="rl" x="926" y="290">관절 한계 · 속도</text><text class="rl" x="926" y="308">충돌 근사 상자</text><text class="rl" x="926" y="326">바퀴 속도 · 가속</text><text class="rl" x="926" y="344">입력 끊기면 정지</text><text class="rl" x="926" y="378">AI · Nav2 · 미션</text><text class="rl" x="926" y="396">출력이 모두</text><text class="rl" x="926" y="414">여기를 지남</text>
+    <g class="step"><circle cx="112" cy="140" r="9"/><text x="112" y="144" text-anchor="middle">1</text></g><g class="step"><circle cx="480" cy="46" r="9"/><text x="480" y="50" text-anchor="middle">2</text></g><g class="step"><circle cx="581" cy="95" r="9"/><text x="581" y="99" text-anchor="middle">3</text></g><g class="step"><circle cx="582" cy="196" r="9"/><text x="582" y="200" text-anchor="middle">4</text></g><g class="step"><circle cx="734" cy="219" r="9"/><text x="734" y="223" text-anchor="middle">5</text></g><g class="step"><circle cx="893" cy="300" r="9"/><text x="893" y="304" text-anchor="middle">6</text></g><g class="step"><circle cx="893" cy="100" r="9"/><text x="893" y="104" text-anchor="middle">7</text></g><g class="step"><circle cx="999" cy="176" r="9"/><text x="999" y="180" text-anchor="middle">8</text></g><g class="step"><circle cx="1103" cy="280" r="9"/><text x="1103" y="284" text-anchor="middle">9</text></g><g class="step"><circle cx="1103" cy="390" r="9"/><text x="1103" y="394" text-anchor="middle">9</text></g>
+    <g class="d"><rect class="elbg" x="500" y="31" width="170" height="15" rx="3"/><text class="el" x="504" y="42">/mission/collect (종류·구역)</text><rect class="elbg" x="476" y="140" width="104" height="15" rx="3"/><text class="el" x="480" y="151">/recycle/objects</text><rect class="elbg" x="450" y="278" width="118" height="29" rx="3"/><text class="el" x="454" y="289">/recycle/vlm_check</text><text class="el" x="454" y="303">(요청 ↔ 결과)</text><rect class="elbg" x="470" y="398" width="140" height="15" rx="3"/><text class="el" x="474" y="409">map→odom (미션도 사용)</text><rect class="elbg" x="306" y="424" width="100" height="15" rx="3"/><text class="el" x="310" y="435">/scan → costmap</text><rect class="elbg" x="744" y="212" width="106" height="15" rx="3"/><text class="el" x="748" y="223">navigate_to_pose</text><rect class="elbg" x="876" y="112" width="36" height="29" rx="3"/><text class="el" x="880" y="123">/arm</text><text class="el" x="880" y="137">_task</text><rect class="elbg" x="1006" y="168" width="34" height="15" rx="3"/><text class="el" x="1010" y="179">궤적</text><rect class="elbg" x="876" y="312" width="36" height="29" rx="3"/><text class="el" x="880" y="323">/cmd</text><text class="el" x="880" y="337">_vel</text><rect class="elbg" x="874" y="497" width="38" height="29" rx="3"/><text class="el" x="878" y="508">팔 궤적</text><text class="el" x="878" y="522">(계획)</text></g>
+  </svg>
+  </div>
+  <ol class="steps-list">
+    <li>사람이 말로 지시한다 ("페트병 수거해줘").</li>
+    <li>VLM 이 말을 작업(종류·구역)으로 바꿔 <code>mission_manager</code> 에 넘긴다.</li>
+    <li>카메라 깊이로 찾은 받침대 위 물체의 위치·종류가 미션에 들어온다.</li>
+    <li>집기 직전 미션이 VLM 에 "그 물건 맞나" 를 묻고 답을 받는다.</li>
+    <li>미션이 Nav2 에 받침대·수거함까지 주행을 맡긴다 (AMCL 이 지도 위 위치를 준다).</li>
+    <li>Nav2 의 주행 명령은 Safety Gate 로 간다. 받침대·수거함 바로 앞 마지막 수십 cm 는 미션이 직접 직선 이동 명령을 내고, 이것도 Gate 를 지난다 (번호 없는 주황 선).</li>
+    <li>도착하면 미션이 팔 작업(집기·놓기)을 요청한다.</li>
+    <li>팔 궤적도 Safety Gate 로 간다.</li>
+    <li>검사를 통과한 명령만 바퀴·팔·그리퍼 컨트롤러로 간다.</li>
+  </ol>
+  <div class="legend" aria-label="상자와 선 기준">
+    <span><b>상자 선</b>: 실선 = 구현되어 쓰는 것 · 점선 = 아직 운용 아님 (시험·계획)</span>
+    <span><b>화살표</b>: 데이터·명령이 가는 방향 · 양쪽 화살표 = 요청과 응답 · 주황 = Safety Gate 를 지나는 명령</span>
+  </div>
+  <div class="legend" aria-label="색 범례">
+    <span><i style="background:var(--ai-bg);border-color:var(--ai)"></i>AI (VLM · VLA)</span>
+    <span><i style="background:var(--percep-bg);border-color:var(--percep)"></i>인지</span>
+    <span><i style="background:var(--surface);border-color:var(--muted)"></i>센서 · 사람</span>
+    <span><i style="background:var(--mission-bg);border-color:var(--mission)"></i>미션</span>
+    <span><i style="background:var(--nav-bg);border-color:var(--nav)"></i>내비게이션</span>
+    <span><i style="background:var(--arm-bg);border-color:var(--arm)"></i>팔</span>
+    <span><i style="background:var(--safety-bg);border-color:var(--safety)"></i>안전</span>
+    <span><i style="background:var(--ctrl-bg);border-color:var(--ctrl)"></i>제어 (upstream)</span>
+  </div>
+
+  <div class="cards">
+    <article class="card" style="--c:var(--ai)">
+      <div class="hd"><h4>VLM · 종류 확인 (vlm_verifier)</h4><span class="where">구현 · Isaac 확인</span></div>
+      <p class="role"><strong>왜:</strong> 높이만으로는 캔·페트를 헷갈릴 수 있어, 집기 직전 카메라로 "정말 그 물건인가" 를 VLM 이 확인합니다. 대상 지정 수거에서는 아니라고 하면 집지 않습니다.</p>
+      <div class="d"><dl class="io">
+        <dt>입출력</dt><dd>/recycle/vlm_check (종류 + 위치) → can · pet · carton · other</dd>
+        <dt>모델</dt><dd>qwen3-vl:4b (Ollama, 노트북 GPU 3.6 GB), 물체 주변 0.25 m 잘라서, JSON 스키마로 답 제한, 약 2.5 s</dd>
+      </dl></div>
+    </article>
+    <article class="card" style="--c:var(--ai)">
+      <div class="hd"><h4>VLM · 지시 해석</h4><span class="where">시험 도구만 구현</span></div>
+      <p class="role"><strong>왜:</strong> "페트병 수거해줘" 같은 말을 미션이 아는 작업(종류·구역)으로 바꿉니다. 지금은 시험 도구(sim/say.py)에만 있고, 운용 노드로 만드는 것은 TODO 입니다.</p>
+      <div class="d"><ul><li>정해진 동작·장소 중에서만 고름 (스키마 enum), 움직이는 동작은 사람 확인</li><li>16개 문장 정답, 해석 4~17 s (thinking 모델 → instruct 버전 시험 예정)</li></ul></div>
+    </article>
+    <article class="card" style="--c:var(--ai)">
+      <div class="hd"><h4>VLA · 파지 정책</h4><span class="where">계획 (공식 요구사항)</span></div>
+      <p class="role"><strong>왜:</strong> 영상과 지시를 보고 팔 동작을 바로 내는 모델. 계산 기반 파지가 어려운 경우(돌아간 종이팩, 쓰러진 병)를 맡기는 것이 목표입니다.</p>
+      <div class="d"><ul><li>① 계산 기반 파지 안정화 → ② Isaac 에서 성공 장면 자동 수집 → ③ 소형 VLA 를 최종 파지 구간에만</li><li>출력은 반드시 Safety Gate 통과. OpenVLA 7B 는 8 GB GPU 에 Isaac 과 함께 못 올림</li></ul></div>
+    </article>
+    <article class="card" style="--c:var(--percep)">
+      <div class="hd"><h4>region_item_detector</h4><span class="where">구현 · C++ · Pi</span></div>
+      <p class="role"><strong>왜:</strong> 받침대 위 물체가 어디 있고 무엇인지(높이로) 찾는 인지 노드입니다. 학습 모델 없이 깊이만 써서 실물·시뮬레이션 모두 같게 동작하고, 수거함 안 확인에도 씁니다.</p>
+      <div class="d"><dl class="io"><dt>입출력</dt><dd>정렬 깊이 + TF → /recycle/objects · /recycle/bin_objects</dd><dt>수치</dt><dd>위치 오차 2~4 cm, 종이팩 0.06~0.115 · 캔 0.115~0.17 · 페트 0.17~0.30 m</dd></dl></div>
+    </article>
+    <article class="card" style="--c:var(--percep)">
+      <div class="hd"><h4>AMCL + 지도 (map_server)</h4><span class="where">Nav2 표준</span></div>
+      <p class="role"><strong>왜:</strong> 받침대·수거함 위치가 경기장 지도 좌표라, 로봇이 지도 위 어디 있는지 알아야 합니다. map_server 는 그 지도를 내주는 Nav2 기본 부품이라 AMCL 과 묶어 표시했습니다.</p>
+      <div class="d"><ul><li>지도는 발제 에셋 좌표로 자동 생성 (maps/project3)</li><li>갱신 0.1 m / 0.1 rad + 정지 재보정 → 오차 평균 4~5 cm</li></ul></div>
+    </article>
+    <article class="card" style="--c:var(--mission)">
+      <div class="hd"><h4>mission_manager</h4><span class="where">구현 · C++</span></div>
+      <p class="role"><strong>왜:</strong> 전체 순서를 정하는 두뇌입니다. 지시를 대기열에 넣고, 가까운 받침대부터 가서, 집으면 바로 그 수거함에 넣고 다음으로 갑니다.</p>
+      <div class="d"><dl class="io"><dt>서비스</dt><dd>/mission/collect (종류·구역) · /mission/start · /mission/stop</dd><dt>호출</dt><dd>/arm_task · navigate_to_pose · compute_path_to_pose · /recycle/vlm_check</dd></dl></div>
+    </article>
+    <article class="card" style="--c:var(--nav)">
+      <div class="hd"><h4>Nav2</h4><span class="where">upstream 설정 + 덮어쓰기</span></div>
+      <p class="role"><strong>왜:</strong> 벽을 돌아 받침대·수거함 앞까지 가는 경로 계획과 주행. 마지막 몇 십 cm 는 미션이 직선으로 정밀하게 맞춥니다.</p>
+      <div class="d"><ul><li>planner · MPPI controller · collision_monitor</li><li>속도·가속을 Safety Gate 한계 이하로 (0.15 m/s · 0.5 rad/s)</li></ul></div>
+    </article>
+    <article class="card" style="--c:var(--arm)">
+      <div class="hd"><h4>arm_task_server</h4><span class="where">구현 · C++ · Pi</span></div>
+      <p class="role"><strong>왜:</strong> 미션은 "여기를 집어라" 만 말하고, 실제 관절 궤적(위 → 내려가기 → 집기 → 들기 → 운반 자세)과 빈손 판정은 여기서 합니다. MoveIt 대신 해석적 IK 를 씁니다 (아래 참고).</p>
+      <div class="d"><dl class="io"><dt>액션</dt><dd>/arm_task (pick · place · home · carry)</dd><dt>내보냄</dt><dd>/safety/arm·gripper/follow_joint_trajectory → Safety Gate</dd></dl></div>
+    </article>
+    <article class="card" style="--c:var(--safety)">
+      <div class="hd"><h4>safety_gate</h4><span class="where">구현 · C++ · Pi</span></div>
+      <p class="role"><strong>왜:</strong> upstream 하드웨어 계층에는 범위·NaN 검사와 E-stop 이 없습니다. AI(VLM·VLA)·Nav2·미션이 무엇을 내든 모터 앞에서 한 번 더 막는 곳입니다. Wi-Fi 가 끊겨도 Pi 에서 멈춥니다.</p>
+      <div class="d"><ul><li>관절 한계 −0.05 rad · 구간 속도 · 충돌 근사 · NaN · 관절 상태 신선도</li><li>바퀴 0.15 m/s · 0.8 rad/s · 가속 제한 · 입력 끊김 0.3 s · heartbeat · E-stop latch</li></ul></div>
+    </article>
+    <article class="card" style="--c:var(--ctrl)">
+      <div class="hd"><h4>ros2_control 컨트롤러</h4><span class="where">upstream 그대로</span></div>
+      <p class="role"><strong>왜 팔·그리퍼가 따로인가:</strong> upstream(waffle-mpx-lyrical) 설정이 팔 관절 4개(arm_controller)와 그리퍼 1개(gripper_controller)를 별도 JTC 로 둡니다. 팔이 멈춘 채 그리퍼만 열고 닫아야 해서입니다. 구성도에서는 하나로 묶었습니다.</p>
+      <div class="d"><ul><li>diff_drive_controller (바퀴) · joint_state_broadcaster (/joint_states)</li><li>컨트롤러 입력은 /safety/internal/* 로 바꿔 Gate 를 우회할 수 없게 함</li></ul></div>
+    </article>
+  </div>
+
+  <div class="two">
+    <div class="sub">
+      <h3>MoveIt 을 쓰지 않는 이유</h3>
+      <p class="note">upstream 에 MoveIt 설정이 있지만 일부러 막았습니다 (KNOWN_ISSUES 4-1). ① MoveIt 은 <code>/arm_controller/follow_joint_trajectory</code> 로 직접 보내 Safety Gate 를 건너뜁니다. ② OpenManipulator-X 는 관절 4개라 해석적 IK 로 해가 바로 나와, 계획기 없이도 접근 경로(도구 축을 따라 하강)를 만들 수 있습니다. 필요해지면 MoveIt 컨트롤러 설정을 <code>/safety/arm/...</code> 로 바꾸면 Gate 를 지나게 쓸 수 있습니다.</p>
+    </div>
+    <div class="sub">
+      <h3>구성도에서 뺀 것</h3>
+      <p class="note"><code>object_localizer</code> (2D 탐지 + 깊이): 받침대가 없는 일반 바닥용 대체 경로로 코드는 있지만, 발제 경기장에서는 쓰지 않아 뺐습니다. 시험 도구, 로봇·시뮬레이터 자체, E-stop 입력(Safety Gate 의 <code>/safety/estop</code>, 사람이 누름)도 구성도에서는 뺐습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 2 상세 명세 ============================== -->
+<section id="spec">
+  <div class="sec-head"><div><span class="num">2</span><h2>상세 명세</h2></div></div>
+
+  <div class="sub">
+    <h3>2.1 AI: VLM · VLA</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>역할</th><th>모델</th><th>상태</th><th>입력 → 출력</th><th>안전장치</th></tr></thead>
+      <tbody>
+        <tr><td><strong>VLM 종류 확인</strong><br><span class="muted">집기 직전 "그 물건 맞나"</span></td><td>qwen3-vl:4b (Ollama)</td><td><span class="chip c-ok">구현 · Isaac 확인</span></td><td>컬러 영상 + 물체 위치 → can · pet · carton · other</td><td>JSON 스키마로 답 제한. 대상 지정 수거에서 다르면 집지 않음. 판단 불가면 재시도</td></tr>
+        <tr><td><strong>VLM 지시 해석</strong><br><span class="muted">말 → 작업</span></td><td>qwen3-vl:4b</td><td><span class="chip c-warn">시험 도구만</span></td><td>"페트병 수거해줘" → {collect, [pet], 구역}</td><td>허용 동작·장소 enum 만, 움직이는 동작은 사람 확인, E-stop 해제 불가</td></tr>
+        <tr><td><strong>VLA 파지 정책</strong><br><span class="muted">영상 + 지시 → 팔 동작</span></td><td>미정 (SmolVLA ≈0.45B 급)</td><td><span class="chip c-mute">계획</span></td><td>카메라 영상 + 대상 → 최종 파지 구간 팔 궤적</td><td>출력은 Safety Gate 통과, 계산 기반 파지(arm_task_server)를 대체가 아니라 보조</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">VLM 비교 (Space1 종이팩 이미지 3회): qwen3.5:4b 는 3/3 other(틀림, 1.1 s), qwen3-vl:4b 는 3/3 carton(맞음, 2.5 s). VLA 순서: ① 계산 기반 파지 안정화 → ② Isaac 에서 성공 장면 자동 수집 → ③ 소형 VLA 를 최종 파지 구간에만 시험.</p>
+  </div>
+
+  <div class="sub">
+    <h3>2.2 미션 한 사이클 (stations 모드)</h3>
+    <div class="flow" aria-label="상태 흐름">
+      <span class="st">SEARCH</span><span class="ar">→</span><span class="st">STANDOFF</span><span class="ar">→</span><span class="st">REOBSERVE</span><span class="ar">→</span>
+      <span class="st">FINAL_MOVE</span><span class="ar">→</span><span class="st">PICK</span><span class="ar">→</span><span class="st">TO_BIN</span><span class="ar">→</span>
+      <span class="st">PLACE</span><span class="ar">→</span><span class="st">VERIFY</span><span class="ar">→ 다음 받침대 / DONE → 대기열 다음 작업</span>
+    </div>
+    <div class="flow"><span class="ar">실패하면</span><span class="st alt">RECOVER</span><span class="ar">→ 팔 접기, 수거함 옆이면 물러나기 → SEARCH (같은 물품 재시도 한도 후 제외)</span></div>
+    <div class="tbl"><table>
+      <thead><tr><th>상태</th><th>하는 일</th><th>근거 · 수치</th></tr></thead>
+      <tbody>
+        <tr><td><code>SEARCH</code></td><td>남은 받침대 중 Nav2 경로가 가장 짧은 곳의 관측 자세로 이동 → 멈춰서 AMCL 재보정 → 받침대 위 물체 관측. 대상 종류가 없으면 다음 받침대</td><td>경로 길이 예: 시작점에서 Space3 2.92 m, Space2 6.89 m, Space1 8.69 m</td></tr>
+        <tr><td><code>REOBSERVE</code></td><td>여러 프레임 평균으로 위치 확정 → VLM 에 종류 확인 (거부되면 이번 작업에서 제외)</td><td>qwen3-vl:4b 판단 약 2.5 s</td></tr>
+        <tr><td><code>FINAL_MOVE</code></td><td>받침대 네 면 중 설 수 있는 면 선택(태그 면 먼저) → Nav2 로 그 면 0.40 m 앞 → odom 직선으로 파지 자세</td><td>물체가 팔이 닿는 y 0.26~0.36 m 에 오도록. 5 초 동안 5 mm 못 가면 멈춤 처리</td></tr>
+        <tr><td><code>PICK</code></td><td>옆에서 수평으로 집기 → 들기 → 운반 자세(왼쪽 옆)</td><td>캔·종이팩 바닥에서 0.145 m, 페트 뚜껑 0.27 m (TODO: 몸통)</td></tr>
+        <tr><td><code>TO_BIN</code></td><td>받침대에서 회전 없이 0.40 m 후진 → 넓은 footprint → Nav2 로 수거함 옆 접근 자세 → 재보정 → odom 직선</td><td>후진은 든 물체가 받침대를 치지 않게 (Isaac 에서 확인)</td></tr>
+        <tr><td><code>PLACE</code></td><td>놓기 전에 아직 쥐고 있는지 확인 → 수거함 위에서 그리퍼 열기</td><td>빈손이면 "운반 중 떨어뜨림" 실패</td></tr>
+        <tr><td><code>VERIFY</code></td><td>수거함 앞 확인 자세 → 재보정 → 수거함 안 영역에 물체가 과반 프레임에 보이면 성공</td><td>벽 점 오탐을 막으려 영역은 벽에서 2.5 cm 안쪽</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="sub">
+    <h3>2.3 인지 (Perception)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>무엇을</th><th>노드</th><th>입력 → 출력</th><th>방법 · 수치</th></tr></thead>
+      <tbody>
+        <tr><td>받침대 위 물체 (위치·종류)</td><td><code>region_item_detector</code></td><td>정렬 깊이 + TF(map) → <code>/recycle/objects</code> (odom)</td><td>받침대 윗면보다 높은 점만 모아 높이로 분류. 학습 없음. Isaac 위치 오차 2~4 cm, round_001 세 물품 종류 정답</td></tr>
+        <tr><td>수거함 안 물체 (확인)</td><td><code>region_item_detector</code></td><td>→ <code>/recycle/bin_objects</code></td><td>수거함 바닥 위, 벽에서 2.5 cm 안쪽 영역. 과반 프레임에 보여야 "들어감"</td></tr>
+        <tr><td>일반 바닥 물체</td><td><code>object_localizer</code> + 2D 탐지기</td><td><code>/recycle/detections_2d</code> + 깊이 → <code>/recycle/objects</code></td><td>상자 가운데 깊이 중앙값. 실물 2D 탐지기 미정</td></tr>
+        <tr><td>종류 확인 (의미)</td><td><code>vlm_verifier</code></td><td>컬러 영상 + 물체 위치 → can · pet · carton · other</td><td>물체 주변 0.25 m 잘라 qwen3-vl:4b 에. JSON 스키마로 답 제한, 약 2.5 s</td></tr>
+        <tr><td>로봇 자기 위치</td><td>AMCL</td><td><code>/scan</code> + 지도 → map→odom</td><td>갱신 0.1 m / 0.1 rad, 정지 재보정. 평균 오차 4~5 cm</td></tr>
+        <tr><td>장애물</td><td>Nav2 costmap · collision_monitor · 미션 전방 검사</td><td><code>/scan</code></td><td>미션의 마지막 직선 이동은 진행 방향 섹터(후진 때는 뒤쪽) 0.25 m 안이면 정지</td></tr>
+        <tr><td>카메라 자세 보정</td><td>(시뮬레이션 실행 스크립트)</td><td>차체 실제 기울기 → <code>camera_mount_rpy</code></td><td>팔 자세에 따라 차체가 기울어 팔 HOME 뒤 측정. 발제 경기장 약 0</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="two">
+    <div class="sub">
+      <h3>2.4 미션 인터페이스</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>이름</th><th>종류</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td><code>/mission/collect</code></td><td>srv Collect</td><td><code>classes</code>(can·pet·carton), <code>stations</code>(Space1~3). 비면 전부. 실행 중이면 대기열</td></tr>
+          <tr><td><code>/mission/start</code></td><td>srv Trigger</td><td>전부 수거 (실행 중이면 대기열)</td></tr>
+          <tr><td><code>/mission/stop</code></td><td>srv Trigger</td><td>즉시 정지, 대기열도 비움</td></tr>
+          <tr><td><code>/mission/status</code></td><td>msg MissionStatus</td><td>상태 · 대상 · 사이클 · 성공/실패 수</td></tr>
+          <tr><td><code>/arm_task</code></td><td>action ArmTask</td><td>pick · place · home · carry, 물체 폭·파지 깊이</td></tr>
+          <tr><td><code>/recycle/vlm_check</code></td><td>srv CheckObject</td><td>종류 이름 + 위치 → accepted · answer · 원출력 · 지연</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="sub">
+      <h3>2.5 안전 인터페이스</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>이름</th><th>종류</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td><code>/safety/estop</code></td><td>msg Bool</td><td>true 면 latch: 바퀴 0, 팔 goal 취소·거부</td></tr>
+          <tr><td><code>/safety/reset</code></td><td>srv Trigger</td><td>latch 해제 (사람만, 자연어 명령으로는 불가)</td></tr>
+          <tr><td><code>/safety/heartbeat</code></td><td>msg Empty</td><td>미션이 보냄. 끊기면 정지</td></tr>
+          <tr><td><code>/safety/cmd_vel_out</code></td><td>TwistStamped</td><td>검사를 통과한 바퀴 명령 → diff_drive</td></tr>
+          <tr><td><code>/safety/events</code></td><td>msg SafetyEvent</td><td>accept · clip · reject · stop 기록</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="sub">
+      <h3>2.6 경기장 (발제 에셋 좌표, m)</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>대상</th><th>위치 (x, y)</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td>Space1 받침대</td><td class="n">(0.700, 5.650)</td><td>태그 21, 태그 면 +X</td></tr>
+          <tr><td>Space2 받침대</td><td class="n">(3.730, 5.500)</td><td>태그 22, 태그 면 −Y</td></tr>
+          <tr><td>Space3 받침대</td><td class="n">(3.750, 0.750)</td><td>태그 23, 태그 면 −X</td></tr>
+          <tr><td>수거함 캔 · 페트 · 종이</td><td class="n">(0.225, 2.9 · 2.4 · 1.9)</td><td>서쪽 벽에 한 줄, 앞 턱 +X</td></tr>
+          <tr><td>로봇 시작</td><td class="n">(0.55, 0.55)</td><td>+X 방향</td></tr>
+          <tr><td>장애물 (회차 변형)</td><td class="n">(2.00, 0.90) · (2.96, 1.15)</td><td>우회 가능 · Space3 입구 막음</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">받침대 0.205 m 정사각, 높이 0.07 m. 물품: 슬림 캔 Ø53×134 mm 11 g · 페트 Ø65×210 mm 15 g · 종이팩 55×55×95 mm 10 g. 받침대마다 물품 1개, 회차 파일이 무작위로 배치.</p>
+    </div>
+    <div class="sub">
+      <h3>2.7 작업 지시 규칙</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>규칙</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>하나씩</td><td>받침대에서 집으면 바로 그 종류의 수거함에 놓고 다음 받침대로 (로봇에 담아 둘 곳이 없음)</td></tr>
+          <tr><td>가까운 곳부터</td><td>현재 위치에서 Nav2 경로가 가장 짧은 받침대부터. 수거함에 놓은 뒤 다시 계산</td></tr>
+          <tr><td>대상만</td><td>지정 종류가 아니면 건드리지 않음. VLM 답이 요청 종류와 다르면 집지 않음</td></tr>
+          <tr><td>구역 지정</td><td><code>stations</code> 를 주면 그 구역만, 비우면 모든 구역</td></tr>
+          <tr><td>대기열</td><td>실행 중 새 지시는 대기열 → 지금 작업 뒤 자동 시작. <code>/mission/stop</code> 은 대기열도 비움</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>2.8 패키지</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>패키지</th><th>언어</th><th>내용</th></tr></thead>
+      <tbody>
+        <tr><td><code>recycle_interfaces</code></td><td>IDL</td><td>DetectedObject(Array) · SafetyEvent · SafetyStatus · MissionStatus · CheckObject.srv · Collect.srv · ArmTask.action</td></tr>
+        <tr><td><code>recycle_kinematics</code></td><td>C++</td><td>URDF 기구학, OpenManipulator-X 해석적 IK, 충돌 근사 상자, 손가락 간격</td></tr>
+        <tr><td><code>recycle_safety_gate</code></td><td>C++</td><td>Safety Gate 노드와 검사 함수</td></tr>
+        <tr><td><code>recycle_manipulation</code></td><td>C++</td><td>ArmPlanner, arm_task_server</td></tr>
+        <tr><td><code>recycle_perception</code></td><td>C++</td><td>region_item_detector, object_localizer (2D 탐지 + 깊이)</td></tr>
+        <tr><td><code>recycle_perception_py</code></td><td>Python</td><td>vlm_verifier, sim_color_detector (시뮬레이션 전용)</td></tr>
+        <tr><td><code>recycle_mission</code></td><td>C++</td><td>mission_manager, 판단 로직(순수 함수), 파라미터 검사</td></tr>
+        <tr><td><code>recycle_bringup</code></td><td>launch · 설정</td><td>robot · navigation · record launch, 경기장 지도·영역, 팔 설정</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============================== 3 실행 · 테스트 ============================== -->
+<section id="run">
+  <div class="sec-head"><div><span class="num">3</span><h2>실행 · 테스트 방법</h2></div><span class="muted">docker 없이, ROS 2 와 Isaac Sim 을 PC 에 직접 설치한 기준</span></div>
+
+  <div class="two">
+    <div class="sub">
+      <h3>3.1 필요한 것</h3>
+      <div class="tbl"><table>
+        <tbody>
+          <tr><td>ROS 2</td><td>Lyrical (노트북 Ubuntu 24.04 · Pi Ubuntu 26.04)</td></tr>
+          <tr><td>Isaac Sim</td><td>6.2 (내장 ROS 2 브리지 사용)</td></tr>
+          <tr><td>VLM</td><td>Ollama 설치 후 <code>ollama pull qwen3-vl:4b</code></td></tr>
+          <tr><td>GPU</td><td>8 GB 에서 Isaac 창 + VLM 약 6.8 GB</td></tr>
+          <tr><td>발제 에셋</td><td><code>project3_isaac_assets/project3_isaac_assets</code> 를 저장소 안에 (또는 <code>P3_ASSETS</code> 로 경로 지정)</td></tr>
+          <tr><td>ROS_DOMAIN_ID</td><td>시뮬레이션 99 + <code>ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST</code> (다른 사람과 섞이지 않게) · 로봇 11</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="sub">
+      <h3>3.2 설치 · 빌드</h3>
+      <div class="cmd"><pre>mkdir -p ~/lv3_ws && cd ~/lv3_ws
+git clone https://github.com/developlcy-oss/LV3_James.git
+vcs import src < LV3_James/waffle.repos
+rosdep install --from-paths src LV3_James --ignore-src -y
+colcon build --symlink-install
+source install/setup.bash</pre><button type="button" data-copy>복사</button></div>
+      <p class="note">waffle-mpx-lyrical 은 커밋 9fbf0c1 로 고정됩니다.</p>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>3.3 Isaac 시뮬레이션 띄우기</h3>
+    <p class="note">터미널마다 <code>export ROS_DOMAIN_ID=99 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST</code> 와 <code>source ~/lv3_ws/install/setup.bash</code>. Isaac 쪽 터미널은 Isaac Sim 문서대로 내장 ROS 2 브리지 환경(<code>ROS_DISTRO=jazzy</code>, <code>RMW_IMPLEMENTATION=rmw_fastrtps_cpp</code>, 브리지 라이브러리 경로)을 잡습니다.</p>
+    <div class="cmd"><pre># 1. Isaac 용 URDF, 미션 파라미터 (한 번)
+cd ~/lv3_ws
+mkdir -p /tmp/lv3sim
+python3 src/waffle-mpx-lyrical/tools/export_urdf.py /tmp/lv3sim/robot.urdf
+python3 LV3_James/sim/make_mission_params.py LV3_James/sim/scenarios/p3_round001.json > /tmp/lv3sim/mission_sim.yaml
+
+# 2. Isaac 장면 (창으로 보려면 --headless 를 빼고). "준비 완료" 가 나올 때까지 기다림
+&lt;Isaac Sim 설치 경로&gt;/python.sh LV3_James/sim/recycle_scene.py /tmp/lv3sim/robot.urdf \
+    --waffle-sim src/waffle-mpx-lyrical/sim --scenario LV3_James/sim/scenarios/p3_round001.json --output /tmp/lv3sim/out
+
+# 3. 로봇 (Safety Gate · 팔 작업 포함)
+ros2 launch recycle_bringup robot.launch.py mode:=isaac require_heartbeat:=true
+# 4. Nav2 (발제 지도, 시작 위치 0.55 0.55)
+ros2 launch recycle_bringup navigation.launch.py use_sim_time:=true
+# 5. 인지 + VLM
+ros2 launch recycle_perception perception.launch.py use_sim_time:=true detector:=region localizer:=false vlm:=true vlm_model:=qwen3-vl:4b
+# 6. 미션
+ros2 run recycle_mission mission_manager --ros-args \
+    --params-file $(ros2 pkg prefix recycle_mission)/share/recycle_mission/config/mission.yaml \
+    --params-file /tmp/lv3sim/mission_sim.yaml -p use_sim_time:=true</pre><button type="button" data-copy>복사</button></div>
+    <p class="note">다른 회차·장애물: <code>p3_round001_bypass</code> (우회 가능 장애물), <code>p3_round001_blocking</code> (Space3 입구 막힘). 이 순서는 작성자 PC 에서 쓰던 자동 스크립트의 단계를 옮긴 것으로, docker 없는 PC 에서 이대로 처음부터 돌려 본 것은 아닙니다. 막히면 알려 주세요.</p>
+  </div>
+
+  <div class="two">
+    <div class="sub">
+      <h3>3.4 작업 지시 · 결과 확인</h3>
+      <div class="cmd"><pre>ros2 service call /mission/collect recycle_interfaces/srv/Collect "{classes: [pet], stations: []}"</pre><button type="button" data-copy>복사</button></div>
+      <div class="cmd"><pre>ros2 topic echo /mission/status</pre><button type="button" data-copy>복사</button></div>
+      <div class="cmd"><pre>ros2 topic echo /sim/ground_truth/objects --field data</pre><button type="button" data-copy>복사</button></div>
+      <div class="cmd"><pre>ros2 service call /mission/stop std_srvs/srv/Trigger</pre><button type="button" data-copy>복사</button></div>
+      <p class="note"><code>classes</code>: can · pet · carton, <code>stations</code>: Space1~3 (비우면 전부). 실행 중에 또 보내면 대기열로. 물품의 실제 위치(<code>/sim/ground_truth/objects</code>)로 수거함에 들어갔는지 봅니다 (z ≈ 0.003 이면 수거함 바닥).</p>
+    </div>
+    <div class="sub">
+      <h3>3.5 자연어 지시 해석 시험</h3>
+      <div class="cmd"><pre>python3 LV3_James/sim/say.py --dry-run "페트병 수거해줘"</pre><button type="button" data-copy>복사</button></div>
+      <p class="note">Ollama 만 있으면 됩니다. 해석 결과(JSON)를 보여 주고 끝납니다. 로봇을 움직이려면 결과의 종류·구역을 3.4 의 <code>/mission/collect</code> 로 보냅니다.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>문장</th><th>해석</th></tr></thead>
+        <tbody>
+          <tr><td>페트병 수거해줘</td><td><code>collect [pet]</code></td></tr>
+          <tr><td>구역 2랑 3의 우유팩 수거해</td><td><code>collect [carton] @ Space2, Space3</code></td></tr>
+          <tr><td>다 치워줘</td><td><code>mission_start</code></td></tr>
+          <tr><td>멈춰</td><td><code>mission_stop</code></td></tr>
+          <tr><td>오늘 날씨 어때</td><td><code>none</code> (거부)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="sub">
+      <h3>3.6 단위 테스트</h3>
+      <div class="cmd"><pre>colcon build --cmake-args -DBUILD_TESTING=ON
+colcon test --packages-select recycle_kinematics recycle_safety_gate \
+  recycle_manipulation recycle_perception recycle_mission recycle_perception_py
+colcon test-result --all
+python3 -m pytest LV3_James/analysis</pre><button type="button" data-copy>복사</button></div>
+      <p class="note">현재 ROS 100개 실패 0 (건너뜀 3), analysis 8개 통과.</p>
+    </div>
+    <div class="sub">
+      <h3>3.7 실물 로봇 (Pi)</h3>
+      <div class="cmd"><pre>ros2 launch recycle_bringup robot.launch.py</pre><button type="button" data-copy>복사</button></div>
+      <p class="note">실물 미션은 아직 실물 탐지기·실물 지도·측정값이 없어 돌릴 수 없습니다 (TODO "실물 전"). <code>sim/run.sh</code>·<code>console.sh</code>·<code>say.sh</code>·<code>ask_vlm.sh</code> 는 작성자 PC 전용 자동화 스크립트라 이 안내에서는 쓰지 않습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 5 TODO ==============================  -->
+<section id="todo">
+  <div class="sec-head"><div><span class="num">4</span><h2>TODO</h2></div><span class="muted">자세한 근거: <code>todo.md</code></span></div>
+
+  <div class="todo-group">
+    <h3><span class="chip c-bad">우선</span>시뮬레이션에서 수거 한 번 끝까지 성공시키기</h3>
+    <div class="todo p-high"><div class="t">운반 중 물품이 손에서 빠짐</div><div class="why">시뮬레이션 그리퍼의 쥐는 힘이 약 2.3 N (강성 150). 차체가 감속·회전할 때 손 안에서 밀려 떨어짐. 1000 으로 올리면 손가락이 물체를 파고듦. 후보: 강성 300~500, 손가락 마찰, 운반 가속 낮추기.</div></div>
+    <div class="todo p-high"><div class="t">페트병 몸통 가운데 잡기 (지금은 뚜껑)</div><div class="why">그리퍼를 열면 손끝 간격 86 mm, 몸통 65 mm 라 들어감 (양쪽 약 10 mm). 뚜껑을 잡으면 병이 늘어져 돌고 미끄러짐. 팔 단독 시험부터. 걱정: 여유 10 mm vs 인식 오차 2~4 cm.</div></div>
+    <div class="todo p-high"><div class="t">LiDAR 자기 필터</div><div class="why">늘어진 페트병이 LiDAR 높이를 지나 Nav2 가 자기 물체를 장애물로 보고 76 s 동안 출발 못 함. 팔·물체 영역 점을 지운 /scan_filtered 를 Nav2 에. Gate 전방 검사는 원래 /scan.</div></div>
+    <div class="todo p-high"><div class="t">떨어뜨린 뒤 빈손 footprint</div><div class="why">운반 중 떨어뜨려도 미션은 "들고 있음" 으로 넓은 footprint 를 유지. 그리퍼 값으로 빈손 확인 후 좁게.</div></div>
+  </div>
+
+  <div class="todo-group">
+    <h3><span class="chip c-warn">다음</span>정확도·속도</h3>
+    <div class="todo p-mid"><div class="t">종이팩이 모서리로 잡힘</div><div class="why">종이팩이 24° 돌아가 있으면 손가락 간격 72~74 mm (폭 55 mm) 에서 멈춤. 윗면 점으로 방향(90° 주기)을 추정해 접근 방향을 맞추는 방안. 설계 변경이라 논의 후.</div></div>
+    <div class="todo p-mid"><div class="t">qwen3-vl:4b-instruct 시험</div><div class="why">지금 모델은 thinking 버전이라 명령 해석 4~17 s. 생각하지 않는 버전으로 1 s 안팎이 목표. 약 3 GB 내려받기 필요.</div></div>
+    <div class="todo p-mid"><div class="t">VLA (공식 요구사항)</div><div class="why">① 계산 기반 파지 안정화 → ② Isaac 에서 성공 장면 자동 수집 → ③ 작은 VLA (예: SmolVLA ≈0.45B) 를 최종 파지 구간에만, 출력은 Safety Gate 통과. OpenVLA 7B 는 8 GB VRAM 에 Isaac 과 함께 못 올림.</div></div>
+    <div class="todo p-mid"><div class="t">자동 시험 스크립트를 누구나 쓰게</div><div class="why">한 줄로 시뮬레이션·결과 판정까지 하는 run.sh 등은 지금 작성자 PC 전용. 직접 설치한 환경에서도 돌도록 고치기.</div></div>
+    <div class="todo p-mid"><div class="t">받침대 바로 옆 최종 접근</div><div class="why">마지막 5 cm 에서 멈추는 일이 간헐적으로 있음 (받침대와 차체 틈 약 2 cm). 멈춤 감지는 넣었고 원인은 미확정.</div></div>
+  </div>
+
+  <div class="todo-group">
+    <h3><span class="chip c-info">실물 전</span>로봇에 올리기 전에 꼭 할 것</h3>
+    <div class="todo p-real"><div class="t">upstream 안전 문제</div><div class="why">통신 오류 한 번에 팔 토크가 꺼져 팔이 떨어짐, 하드웨어 계층에 범위·NaN 검사 없음 (KNOWN_ISSUES #1, #2). upstream 수정 필요, 담당 결정.</div></div>
+    <div class="todo p-real"><div class="t">실물 측정값</div><div class="why">그리퍼 손가락 안쪽 오프셋, 물품 실제 치수, D435 최소 측정거리·FOV, 실물 지도, 수거함 높이.</div></div>
+    <div class="todo p-real"><div class="t">카메라가 팔이 집는 곳을 못 봄</div><div class="why">D435 시야 x ≥ 0.40 m, 팔 파지 영역은 차체 옆 — 겹침 0. 지금은 "보고 → 접근 → 안 보고 집기". 오도메트리 오차가 그대로 파지 오차. 손목 카메라 또는 마운트 재설계 검토.</div></div>
+    <div class="todo p-real"><div class="t">Pi ↔ 노트북 구성</div><div class="why">Pi(Ubuntu 26.04) 빌드 미확인, 시계 동기화(chrony), ROS_DOMAIN_ID 11.</div></div>
+  </div>
+
+  <div class="todo-group">
+    <h3><span class="chip c-mute">결정 필요</span>정책</h3>
+    <div class="todo p-dec"><div class="t">물체를 든 채 실패했을 때</div><div class="why">지금은 든 채 팔을 운반 자세로 유지. 놓고 접을지, 사람을 부를지.</div></div>
+    <div class="todo p-dec"><div class="t">VLM 판단을 실물에서 강제할지</div><div class="why">대상 지정 수거에서는 이미 강제. 전부 수거 모드에서는 기록만.</div></div>
+    <div class="todo p-dec"><div class="t">누운 물체</div><div class="why">OpenManipulator-X 는 손목 회전 축이 없어 누운 캔·병은 방향에 따라 못 잡을 수 있음. 지금 경기장은 세운 물체만.</div></div>
+  </div>
+</section>
+
+<!-- ============================== 6 완료 ============================== -->
+<section id="done">
+  <div class="sec-head"><div><span class="num">5</span><h2>완료된 부분</h2></div></div>
+  <div class="done-grid">
+    <div class="done" style="border-top:4px solid var(--safety)"><h4>안전</h4><ul>
+      <li>Safety Gate (C++): 관절 한계·속도·충돌 근사·NaN·신선도·바퀴 속도/가속·입력 끊김·E-stop latch·heartbeat</li>
+      <li>컨트롤러 입력을 /safety/internal/* 로 remap — 우회 불가</li>
+      <li>Nav2 속도·가속 한계를 Gate 이하로</li>
+    </ul></div>
+    <div class="done" style="border-top:4px solid var(--arm)"><h4>팔</h4><ul>
+      <li>해석적 IK, URDF FK 로 검증 (analysis/)</li>
+      <li>받침대 옆 수평 파지, 파지 깊이, 들기 실패 시 당기며 들기</li>
+      <li>빈손 판정 3회 (닫은 뒤 · 들어 올린 뒤 · 놓기 전)</li>
+    </ul></div>
+    <div class="done" style="border-top:4px solid var(--percep)"><h4>인식 · VLM</h4><ul>
+      <li>깊이 기반 영역 탐지 (받침대·수거함), 높이로 종류 분류</li>
+      <li>VLM 판단 노드, 기본 모델 qwen3-vl:4b (종이팩 이미지 3/3 정답)</li>
+      <li>YOLO 제거 (필요 시 재도입, 인터페이스 유지)</li>
+    </ul></div>
+    <div class="done" style="border-top:4px solid var(--mission)"><h4>미션</h4><ul>
+      <li>stations 모드: 받침대 → 관측 → VLM → 파지 면 선택 → 집기 → 수거함 → 확인</li>
+      <li>대상 지정 수거 (종류·구역), 작업 대기열, 가까운 받침대부터</li>
+      <li>빈손/운반 footprint 전환, AMCL 정지 재보정, 받침대 후진, 멈춤 감지, 수거함 옆 복구</li>
+    </ul></div>
+    <div class="done" style="border-top:4px solid var(--nav)"><h4>내비게이션</h4><ul>
+      <li>발제 에셋 좌표로 지도·탐지 영역·미션 파라미터 자동 생성</li>
+      <li>좁은 틈(0.44 m) 가상 벽, 수거함 접근 자세 분리</li>
+      <li>AMCL 갱신 기준 조정 (오차 최대 23 cm → 평균 4~5 cm)</li>
+    </ul></div>
+    <div class="done" style="border-top:4px solid var(--sim)"><h4>시뮬레이션 · 도구</h4><ul>
+      <li>자연어 지시 해석 시험 (say.py --dry-run), 실제 위치로 결과 판정 (truth_log · summarize)</li>
+      <li>Isaac 장면이 발제 에셋·회차·장애물 변형을 그대로 불러옴</li>
+      <li>truth_log · summarize: 떨어진 시점과 미션 단계, AMCL 오차 자동 분석</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============================== 7 정리 표 ============================== -->
+<section id="summary">
+  <div class="sec-head"><div><span class="num">6</span><h2>지금까지 한 일 정리</h2></div></div>
+  <p class="muted">확인 수준: <span class="chip c-ok">Isaac 확인</span> 시뮬레이션에서 동작을 봄 · <span class="chip c-info">테스트</span> 단위 테스트·분석만 · <span class="chip c-warn">부분</span> 일부 단계만 됨 · <span class="chip c-bad">미해결</span> · <span class="chip c-mute">미확인</span> 실행해 보지 않음. 실물 로봇에서는 아직 아무것도 시험하지 않았습니다.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>영역</th><th>한 일</th><th>확인</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td>저장소</td><td>패키지 8개, 기준선 고정(waffle.repos 9fbf0c1), 문서(README · KNOWN_ISSUES · todo · 구조)</td><td><span class="chip c-info">테스트</span></td><td>colcon 빌드, 단위 테스트 100개 실패 0</td></tr>
+      <tr><td>기구학</td><td>URDF 전개, FK·해석적 IK, 도달 범위·카메라 시야 분석</td><td><span class="chip c-info">테스트</span></td><td>analysis 테스트 8개, IK ↔ FK 일치</td></tr>
+      <tr><td>안전</td><td>Safety Gate, E-stop, heartbeat, 컨트롤러 우회 차단</td><td><span class="chip c-ok">Isaac 확인</span></td><td>모든 시뮬레이션 실행이 Gate 경유. mock 통합에서 거부 0건</td></tr>
+      <tr><td>주행</td><td>Nav2 + 발제 지도, 받침대·수거함 접근, 정밀 odom 이동</td><td><span class="chip c-ok">Isaac 확인</span></td><td>"Space1로 가" 성공, 받침대 3곳 연속 주행</td></tr>
+      <tr><td>인식</td><td>받침대 위 물체 위치·종류</td><td><span class="chip c-ok">Isaac 확인</span></td><td>round_001 세 물품 모두 종류 맞음, 위치 오차 2~4 cm</td></tr>
+      <tr><td>VLM</td><td>물체 종류 확인, 자연어 명령 해석</td><td><span class="chip c-ok">Isaac 확인</span></td><td>종이팩·캔·페트 판단, 문장 16개 해석 정답</td></tr>
+      <tr><td>VLA</td><td>파지 정책 (공식 요구사항)</td><td><span class="chip c-mute">미확인</span></td><td>계획만: ① 파지 안정화 → ② Isaac 성공 장면 수집 → ③ 소형 VLA 를 최종 파지 구간에</td></tr>
+      <tr><td>대상 지정 수거</td><td><code>/mission/collect [pet]</code> → 다른 종류 건너뜀 → 가까운 Space3 → 페트병 집기</td><td><span class="chip c-ok">Isaac 확인</span></td><td>2026-11-30 GUI 실행 (자연어 시험 도구로 지시)</td></tr>
+      <tr><td>작업 대기열</td><td>실행 중 두 번째 지시 → 대기 → 자동 시작</td><td><span class="chip c-ok">Isaac 확인</span></td><td>페트 작업 뒤 캔 작업 자동 시작</td></tr>
+      <tr><td>집기</td><td>캔·종이팩·페트병 파지</td><td><span class="chip c-ok">Isaac 확인</span></td><td>PICK 완료 다수, 손가락 간격으로 쥔 것 확인</td></tr>
+      <tr><td>운반 → 수거함</td><td>수거함까지 옮겨 넣기</td><td><span class="chip c-bad">미해결</span></td><td>운반 중 손에서 빠짐. 실패는 정확히 "운반 중 떨어뜨림" 으로 보고</td></tr>
+      <tr><td>판정 정직성</td><td>떨어뜨린 것을 성공으로 보고하던 문제 수정</td><td><span class="chip c-ok">Isaac 확인</span></td><td>실제 위치(ground truth)와 대조</td></tr>
+      <tr><td>시험 도구</td><td>자동 시험·결과 판정 스크립트</td><td><span class="chip c-warn">부분</span></td><td>작성자 PC 에서만 동작 (TODO). 수동 실행은 3장</td></tr>
+      <tr><td>배포</td><td>Pi 설정 문서, 네이티브 설치 순서 (README)</td><td><span class="chip c-mute">미확인</span></td><td>Pi · 팀원 PC 에서 빌드·실행해 보지 않음</td></tr>
+      <tr><td>실물 로봇</td><td>하드웨어 모드 launch, 실물 시험 절차 문서</td><td><span class="chip c-mute">미확인</span></td><td>실물 미시험 (mock 결과를 실물 성공으로 보지 않음)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>저장소 <code>PJ3_James</code> · 이 페이지: <code>docs/overview.html</code> · 근거 문서: <code>todo.md</code> · <code>KNOWN_ISSUES.md</code> · <code>docs/project3_plan.md</code> · <code>sim/README.md</code></footer>
+</div>
+
+<script>
+(function () {
+  var b = document.getElementById('mode-brief'), d = document.getElementById('mode-detail');
+  function set(mode) {
+    document.body.setAttribute('data-mode', mode);
+    b.setAttribute('aria-pressed', mode === 'brief');
+    d.setAttribute('aria-pressed', mode === 'detail');
+    try { localStorage.setItem('lv3-mode', mode); } catch (e) {}
+  }
+  var saved = 'brief';
+  try { saved = localStorage.getItem('lv3-mode') || 'brief'; } catch (e) {}
+  set(saved === 'detail' ? 'detail' : 'brief');
+  b.addEventListener('click', function () { set('brief'); });
+  d.addEventListener('click', function () { set('detail'); });
+
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.parentElement.querySelector('pre');
+      var text = pre.textContent;
+      function done(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = '복사'; }, 1500); }
+      function select() {
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        done('선택됨');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done('복사됨'); }, select);
+      } else { select(); }
+    });
+  });
+})();
+</script>
